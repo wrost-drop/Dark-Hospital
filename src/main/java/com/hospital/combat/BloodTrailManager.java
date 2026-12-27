@@ -45,7 +45,9 @@ public final class BloodTrailManager {
 				continue;
 			}
 			PlayerMatchData data = HospitalMod.getMatchManager().getRoleManager().getData(player.getUUID());
-			if (data.getHealthState() != SurvivorHealthState.INJURED) {
+			if (data.getHealthState() != SurvivorHealthState.INJURED
+					|| data.isInVent()
+					|| com.hospital.escape.helicopter.HelicopterManager.isPlayerInHelicopter(player.getUUID())) {
 				continue;
 			}
 

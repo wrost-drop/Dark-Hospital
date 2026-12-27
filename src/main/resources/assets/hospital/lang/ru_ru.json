@@ -155,6 +155,7 @@
   "hospital.heal.already_healing": "§eЭтот игрок уже лечится!",
   "hospital.heal.progress_healing": "Лечение союзника...",
   "hospital.heal.progress_receiving": "Вас лечат...",
+  "hospital.heal.progress_self": "Самолечение (Аптечка)...",
 
   "hospital.chair.rescuing": "Освобождение...",
   "hospital.chair.stage_timer": "Стадия %s — осталось %sс",
@@ -185,6 +186,8 @@
   "hospital.ability.scream_charging": "Заряд Жалобного крика...",
   "hospital.ability.discharge_slow": "Восстановление: %sс",
   "hospital.hud.discharge_slowed": "§bРазряд! −30% скорости",
+  "hospital.hud.discharge_shocked": "§bШок! Окна и паллеты заблокированы",
+  "hospital.discharge.blocked_interact": "§bШок! Окна и паллеты недоступны (%sс)",
 
   "hospital.combat.cfg.lunge_ticks": "Тики выпада",
   "hospital.combat.cfg.lunge_reach": "Дальность выпада (б)",
@@ -212,6 +215,7 @@
   "hospital.dcfg.d_healthy_cd": "КД по здоров. (с)",
   "hospital.dcfg.d_inj_slow": "Замедл. ранен. (0-0.8)",
   "hospital.dcfg.d_inj_slow_sec": "Длит. замедл. (с)",
+  "hospital.dcfg.d_block_sec": "Блок окон/паллет (с)",
   "hospital.dcfg.s_charge": "Заряд крика (с)",
   "hospital.dcfg.s_charge_slow": "Замедл. крика (0-0.8)",
   "hospital.dcfg.s_cd": "КД крика (с)",
@@ -318,6 +322,8 @@
   "item.hospital.crowbar": "Монтировка",
   "item.hospital.wire_cutters": "Кусачки",
   "item.hospital.screwdriver": "Отвёртка",
+  "item.hospital.medkit": "Аптечка",
+  "item.hospital.pebble": "Камень",
 
   "room.hospital.f1_13": "Кабинет главврача",
   "room.hospital.f1_14": "Аптека",
@@ -350,6 +356,7 @@
 
   "hospital.item.pickup_prompt": "Нажмите [F], чтобы подобрать: %s",
   "hospital.inventory.full": "§cИнвентарь полон (%s/%s)",
+  "hospital.inventory.special_full": "§cСпец-слот (1) уже занят!",
   "hospital.door.locked_generic": "§cЗаперто — нужен ключ",
   "hospital.door.requires_key": "§cЗаперто — нужен: §f%s",
 
@@ -444,9 +451,12 @@
   "hospital.hud.prompt_sewer": "[%s] Держать: Убрать преграду",
   "hospital.hud.prompt_vent": "[%s] Влезть в вентиляцию",
   "hospital.hud.prompt_heli": "[%s] Держать: Поставить / Сесть",
+  "hospital.hud.prompt_medkit_heal": "[%s] Держать: Лечиться (%s/%s)",
+  "hospital.hud.prompt_pebble_throw": "[%s] Бросить камень",
+  "hospital.pebble.stunned": "§eОглушён камнем (%sс)!",
 
   "hospital.menu.title": "Меню матча",
-  "hospital.menu.title_survivor": "Инвентарь (3 ячейки)",
+  "hospital.menu.title_survivor": "Инвентарь (1 спец + 3 слота)",
   "hospital.menu.title_doctor": "Способности Доктора",
   "hospital.menu.open_guide": "Открыть гайд",
   "hospital.menu.guide_hint": "Механики, побеги, предметы и управление",
@@ -454,7 +464,7 @@
   "hospital.menu.doc.scalpel_title": "Выпад скальпелем [ЛКМ]",
   "hospital.menu.doc.scalpel_desc": "Выпад на %sб вперёд для ранения выживших. Задержка после удара: %sс.",
   "hospital.menu.doc.discharge_title": "Разряд [ПКМ удерживать]",
-  "hospital.menu.doc.discharge_desc": "Заряд %sс -> волна %sб. Здорового ранит, раненого замедляет. КД: %sс.",
+  "hospital.menu.doc.discharge_desc": "Заряд %sс -> волна %sб. Блокирует окна и паллеты на %sс (без урона и замедления). КД: %sс.",
   "hospital.menu.doc.scream_title": "Жалобный крик [%s удерживать]",
   "hospital.menu.doc.scream_desc": "Заряд %sс -> подсвечивает выживших в вашей вертикальной зоне на %sс и глушит вертолёт. КД: %sс.",
   "hospital.menu.doc.terror_title": "Радиус террора и свечение",
@@ -474,6 +484,8 @@
   "hospital.item.meta.type_prefix": "Тип",
   "hospital.item.meta.consumed": "Расходуется при использовании",
   "hospital.item.meta.reusable": "Многоразовый",
+  "hospital.item.meta.charges": "Заряды: %s/%s",
+  "hospital.item.meta.single_use": "Одноразовый бросок",
 
   "hospital.item.type.key_basement": "Ключ",
   "hospital.item.type.key_roof": "Ключ",
@@ -488,6 +500,8 @@
   "hospital.item.type.crowbar": "Инструмент (Канализация)",
   "hospital.item.type.wire_cutters": "Инструмент (Канализация)",
   "hospital.item.type.screwdriver": "Инструмент (Канализация)",
+  "hospital.item.type.medkit": "Спец-предмет (Слот 1)",
+  "hospital.item.type.pebble": "Спец-предмет (Слот 1)",
 
   "hospital.item.desc.key_basement": "Открывает двери в подвал (B1) к электрощитку и канализации.",
   "hospital.item.desc.key_roof": "Открывает выход на крышу к вертолёту и микросхеме.",
@@ -502,6 +516,8 @@
   "hospital.item.desc.crowbar": "Шаг 1 побега через канализацию: отломить деревянные доски.",
   "hospital.item.desc.wire_cutters": "Шаг 2 побега через канализацию: перекусить металлический прут.",
   "hospital.item.desc.screwdriver": "Шаг 3 побега через канализацию: открутить последний люк.",
+  "hospital.item.desc.medkit": "Удерживайте ПКМ при ранении для самолечения со скоростью 75% (16 зарядов, 1 заряд = 1/16 шкалы). Сохраняет заряды при сбросе.",
+  "hospital.item.desc.pebble": "Нажмите ПКМ для броска. Попадание по Доктору оглушает его на 1.0с (без слепоты), сбивая атаки, способности, перепрыгивания и поломку.",
 
   "hospital.guide.title": "Гайд по игре",
   "hospital.guide.back": "← Назад",
@@ -526,7 +542,7 @@
   "hospital.guide.chairs.body3": "Раненые лечатся вдвоём удержанием ПКМ (%sс). После снятия с кресла даётся неуязвимость на %sс.",
 
   "hospital.guide.doctor.body1": "Скальпель [ЛКМ]: выпад на %sб для ранения (откат %sс). Раненые оставляют кровь и стоны.",
-  "hospital.guide.doctor.body2": "Разряд [ПКМ]: заряд %sс выпускает луч %sб — здорового ранит, раненого замедляет (КД %sс).",
+  "hospital.guide.doctor.body2": "Разряд [ПКМ]: заряд %sс выпускает волну %sб, блокирующую окна и паллеты на %sс (без урона и замедления, КД %sс).",
   "hospital.guide.doctor.body3": "Жалобный крик [%s]: заряд %sс подсвечивает выживших в вашей вертикальной зоне и блокирует взлёт вертолёта (КД %sс).",
   "hospital.guide.doctor.body4": "Радиус террора: %sм. Красное свечение: яркий треугольник %sб x %sб перед Доктором (скрывается сплошными стенами).",
 
@@ -537,5 +553,5 @@
 
   "hospital.guide.controls.body1": "Подобрать предмет: [%s]   |   Бросить предмет: [%s]   |   Меню и гайд: [%s]",
   "hospital.guide.controls.body2": "Окно / Паллета: [%s]   |   Взаимодействие / Разряд / Спасение: [%s]   |   Крик Доктора: [%s]",
-  "hospital.guide.controls.body3": "Смена ячейки предмета: клавиши 1, 2, 3. В лобби движение, F5 и инвентарь на E работают как в ваниле, а окна и паллеты доступны для тренировки."
+  "hospital.guide.controls.body3": "Выбор ячейки: клавиша 1 (Спец-слот: Аптечка/Камень, ПКМ — применить/бросить) и клавиши 2, 3, 4 (предметы побега). В лобби движение, F5 и инвентарь E работают как в ваниле, а окна и паллеты доступны для тренировки."
 }

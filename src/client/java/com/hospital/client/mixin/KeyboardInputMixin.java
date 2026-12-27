@@ -35,7 +35,9 @@ public abstract class KeyboardInputMixin {
 			input.shiftKeyDown = false;
 			return;
 		}
-		if (ClientPalletController.isLocalPlayerLocked()) {
+		if (ClientPalletController.isLocalPlayerLocked()
+				|| com.hospital.client.combat.ClientCombatController.isDoctorHitLocked()
+				|| com.hospital.client.combat.ClientHealthController.getLocalHealthState() == com.hospital.core.SurvivorHealthState.ON_CHAIR) {
 			input.forwardImpulse = 0.0f;
 			input.leftImpulse = 0.0f;
 			input.jumping = false;

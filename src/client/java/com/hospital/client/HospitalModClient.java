@@ -74,7 +74,6 @@ public class HospitalModClient implements ClientModInitializer {
 
 	private static Component bannerText = null;
 	private static int bannerTicksRemaining = 0;
-	private static int bannerMaxTicks = 1;
 
 	public static MatchState getMatchState() {
 		return matchState;
@@ -189,6 +188,7 @@ public class HospitalModClient implements ClientModInitializer {
 		WorldRenderEvents.LAST.register(TerrorHeartRenderer::render);
 		WorldRenderEvents.LAST.register(com.hospital.client.render.RedStainRenderer::render);
 		WorldRenderEvents.LAST.register(com.hospital.client.render.GroundItemRenderer::render);
+		WorldRenderEvents.LAST.register(com.hospital.client.render.PebbleProjectileRenderer::render);
 
 		// Co-op healing RMB toggle on injured teammate (ACTIVE match only, living Survivors only)
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
@@ -219,7 +219,6 @@ public class HospitalModClient implements ClientModInitializer {
 						ClientCombatController.resetOnDisconnect();
 						ClientHealthController.resetOnDisconnect();
 						ClientChairController.resetOnDisconnect();
-						ClientPalletController.resetOnDisconnect();
 						ClientVaultController.resetOnDisconnect();
 						ClientDoctorAbilityController.resetOnDisconnect();
 						ClientTerrorController.resetOnDisconnect();
@@ -232,7 +231,7 @@ public class HospitalModClient implements ClientModInitializer {
 						ScratchMarkRenderer.clear();
 						DischargeWaveRenderer.clear();
 						ScreamWaveRenderer.clear();
-						SkillCheckOverlay.clear();
+						com.hospital.client.render.PebbleProjectileRenderer.clear();
 						if (context.client().screen instanceof com.hospital.client.screen.SharedMenuScreen
 								|| context.client().screen instanceof com.hospital.client.screen.GuideScreen
 								|| context.client().screen instanceof com.hospital.client.screen.MatchEndScreen) {
@@ -246,8 +245,7 @@ public class HospitalModClient implements ClientModInitializer {
 				context.client().execute(() -> {
 					Object[] args = payload.args().toArray();
 					bannerText = Component.translatable(payload.translationKey(), args);
-					bannerMaxTicks = Math.max(1, payload.durationTicks());
-					bannerTicksRemaining = bannerMaxTicks;
+					bannerTicksRemaining = Math.max(1, payload.durationTicks());
 				}));
 
 		ClientPlayNetworking.registerGlobalReceiver(HospitalPayloads.VaultStartPayload.TYPE, (payload, context) ->
@@ -427,8 +425,14 @@ public class HospitalModClient implements ClientModInitializer {
 					context.client().setScreen(new com.hospital.client.screen.MatchEndScreen(payload));
 				}));
 
+		ClientPlayNetworking.registerGlobalReceiver(HospitalPayloads.PebbleProjectileSyncPayload.TYPE, (payload, context) ->
+				context.client().execute(() -> com.hospital.client.render.PebbleProjectileRenderer.onSync(payload)));
+
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			ClientPalletController.resetOnDisconnect();
+			matchState = MatchState.LOBBY;
+			playerRole = PlayerRole.SPECTATOR;
+			bannerText = null;
+			bannerTicksRemaining = 0;
 			ClientVaultController.resetOnDisconnect();
 			ClientCombatController.resetOnDisconnect();
 			ClientHealthController.resetOnDisconnect();
@@ -444,6 +448,7 @@ public class HospitalModClient implements ClientModInitializer {
 			ScratchMarkRenderer.clear();
 			DischargeWaveRenderer.clear();
 			ScreamWaveRenderer.clear();
+			com.hospital.client.render.PebbleProjectileRenderer.clear();
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -469,11 +474,12 @@ public class HospitalModClient implements ClientModInitializer {
 			ScratchMarkRenderer.tick();
 			DischargeWaveRenderer.tick();
 			ScreamWaveRenderer.tick();
+			com.hospital.client.render.PebbleProjectileRenderer.tick();
 		});
 
 		HudRenderCallback.EVENT.register((graphics, deltaTracker) ->
 				com.hospital.client.hud.HospitalHudRenderer.render(graphics, deltaTracker, bannerText, bannerTicksRemaining));
 
-		HospitalMod.LOGGER.info("Hospital client v0.6.0-beta.1 initialized.");
+		HospitalMod.LOGGER.info("Hospital client v0.6.2-beta.1 initialized.");
 	}
 }

@@ -184,6 +184,7 @@ public final class HospitalPayloads {
 				buf.writeDouble(s.redStainWidthBlocks());
 				buf.writeDouble(s.redStainOpacity());
 				buf.writeBoolean(s.redStainVisibleToDoctor());
+				buf.writeDouble(s.dischargeBlockInteractSeconds());
 			},
 			buf -> new DoctorSettings(
 					buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
@@ -192,7 +193,8 @@ public final class HospitalPayloads {
 					buf.readDouble(), buf.readBoolean(), buf.readDouble(), buf.readBoolean(), buf.readBoolean(),
 					buf.readDouble(), buf.readBoolean(), buf.readBoolean(), buf.readDouble(), buf.readDouble(),
 					buf.readDouble(), buf.readDouble(), buf.readDouble(),
-					buf.readBoolean(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readBoolean()
+					buf.readBoolean(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readBoolean(),
+					buf.readDouble()
 			)
 	);
 
@@ -285,6 +287,7 @@ public final class HospitalPayloads {
 		PayloadTypeRegistry.playS2C().register(SyncLobbyStatePayload.TYPE, SyncLobbyStatePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(OpenConfigHubPayload.TYPE, OpenConfigHubPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(MatchEndPayload.TYPE, MatchEndPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(PebbleProjectileSyncPayload.TYPE, PebbleProjectileSyncPayload.CODEC);
 
 		// C2S
 		PayloadTypeRegistry.playC2S().register(VaultRequestPayload.TYPE, VaultRequestPayload.CODEC);
@@ -309,6 +312,7 @@ public final class HospitalPayloads {
 		PayloadTypeRegistry.playC2S().register(ObjectiveHoldPayload.TYPE, ObjectiveHoldPayload.CODEC);
 		// Phase 6 C2S
 		PayloadTypeRegistry.playC2S().register(OpenConfigScreenRequestPayload.TYPE, OpenConfigScreenRequestPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(SpecialItemUsePayload.TYPE, SpecialItemUsePayload.CODEC);
 	}
 
 	public record SyncMatchStatePayload(String matchState, String playerRole) implements CustomPacketPayload {
@@ -1405,7 +1409,9 @@ public final class HospitalPayloads {
 			double x,
 			double y,
 			double z,
-			float yawDeg
+			float yawDeg,
+			int charges,
+			int maxCharges
 	) {
 		public static void write(RegistryFriendlyByteBuf buf, GroundItemNetEntry e) {
 			buf.writeUUID(e.instanceId());
@@ -1417,12 +1423,15 @@ public final class HospitalPayloads {
 			buf.writeDouble(e.y());
 			buf.writeDouble(e.z());
 			buf.writeFloat(e.yawDeg());
+			buf.writeVarInt(e.charges());
+			buf.writeVarInt(e.maxCharges());
 		}
 
 		public static GroundItemNetEntry read(RegistryFriendlyByteBuf buf) {
 			return new GroundItemNetEntry(
 					buf.readUUID(), buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readUtf(),
-					buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat()
+					buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(),
+					buf.readVarInt(), buf.readVarInt()
 			);
 		}
 	}
@@ -1433,10 +1442,12 @@ public final class HospitalPayloads {
 			String itemTypeId,
 			String targetRoomId,
 			String displayKey,
-			String displayArg
+			String displayArg,
+			int charges,
+			int maxCharges
 	) {
 		public static final InventorySlotNetEntry EMPTY =
-				new InventorySlotNetEntry(false, new UUID(0L, 0L), "", "", "", "");
+				new InventorySlotNetEntry(false, new UUID(0L, 0L), "", "", "", "", 0, 0);
 
 		public static void write(RegistryFriendlyByteBuf buf, InventorySlotNetEntry e) {
 			buf.writeBoolean(e.occupied());
@@ -1446,6 +1457,8 @@ public final class HospitalPayloads {
 				buf.writeUtf(e.targetRoomId());
 				buf.writeUtf(e.displayKey());
 				buf.writeUtf(e.displayArg());
+				buf.writeVarInt(e.charges());
+				buf.writeVarInt(e.maxCharges());
 			}
 		}
 
@@ -1454,7 +1467,8 @@ public final class HospitalPayloads {
 				return EMPTY;
 			}
 			return new InventorySlotNetEntry(
-					true, buf.readUUID(), buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readUtf()
+					true, buf.readUUID(), buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readUtf(),
+					buf.readVarInt(), buf.readVarInt()
 			);
 		}
 	}
@@ -1966,6 +1980,55 @@ public final class HospitalPayloads {
 		public static final StreamCodec<RegistryFriendlyByteBuf, OpenConfigScreenRequestPayload> CODEC = StreamCodec.of(
 				(buf, p) -> buf.writeUtf(p.configId() == null ? "" : p.configId()),
 				buf -> new OpenConfigScreenRequestPayload(buf.readUtf())
+		);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	public record SpecialItemUsePayload(boolean holding) implements CustomPacketPayload {
+		public static final Type<SpecialItemUsePayload> TYPE = new Type<>(HospitalMod.id("special_item_use"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SpecialItemUsePayload> CODEC = StreamCodec.of(
+				(buf, p) -> buf.writeBoolean(p.holding()),
+				buf -> new SpecialItemUsePayload(buf.readBoolean())
+		);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	public record PebbleProjectileSyncPayload(
+			UUID id,
+			double x,
+			double y,
+			double z,
+			double vx,
+			double vy,
+			double vz,
+			boolean active
+	) implements CustomPacketPayload {
+		public static final Type<PebbleProjectileSyncPayload> TYPE = new Type<>(HospitalMod.id("pebble_projectile_sync"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, PebbleProjectileSyncPayload> CODEC = StreamCodec.of(
+				(buf, p) -> {
+					buf.writeUUID(p.id());
+					buf.writeDouble(p.x());
+					buf.writeDouble(p.y());
+					buf.writeDouble(p.z());
+					buf.writeDouble(p.vx());
+					buf.writeDouble(p.vy());
+					buf.writeDouble(p.vz());
+					buf.writeBoolean(p.active());
+				},
+				buf -> new PebbleProjectileSyncPayload(
+						buf.readUUID(),
+						buf.readDouble(), buf.readDouble(), buf.readDouble(),
+						buf.readDouble(), buf.readDouble(), buf.readDouble(),
+						buf.readBoolean()
+				)
 		);
 
 		@Override

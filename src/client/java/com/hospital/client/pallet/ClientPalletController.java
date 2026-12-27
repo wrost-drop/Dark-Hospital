@@ -231,6 +231,13 @@ public final class ClientPalletController {
 				player.displayClientMessage(Component.translatable("hospital.pallet.prompt_break", secs), true);
 			}
 		} else {
+			com.hospital.client.state.ClientGameState.PlayerHudSnapshot selfSnap =
+					com.hospital.client.state.ClientGameState.getLocalEntry(player.getUUID());
+			if (selfSnap != null && selfSnap.dischargeSlowTicks() > 0) {
+				String secs = String.format(java.util.Locale.ROOT, "%.1f", selfSnap.dischargeSlowTicks() / 20.0);
+				player.displayClientMessage(Component.translatable("hospital.discharge.blocked_interact", secs), true);
+				return;
+			}
 			if (candidate.state() == PalletState.UPRIGHT) {
 				player.displayClientMessage(Component.translatable("hospital.pallet.prompt_drop"), true);
 			} else if (sprintHeld) {

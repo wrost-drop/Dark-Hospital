@@ -189,6 +189,10 @@ public class HospitalMod implements ModInitializer {
 				(payload, context) -> context.server().execute(() ->
 						matchManager.requestOpenConfigScreen(context.player(), payload.configId())));
 
+		ServerPlayNetworking.registerGlobalReceiver(HospitalPayloads.SpecialItemUsePayload.TYPE,
+				(payload, context) -> context.server().execute(() ->
+						com.hospital.objective.SpecialItemManager.handleUseInput(context.player(), payload.holding())));
+
 		ServerPlayNetworking.registerGlobalReceiver(HospitalPayloads.VaultRequestPayload.TYPE,
 				(payload, context) -> context.server().execute(() ->
 						VaultManager.handleVaultRequest(context.player(), payload)));
@@ -357,7 +361,7 @@ public class HospitalMod implements ModInitializer {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
 				matchManager.onPlayerDisconnect(handler.player));
 
-		LOGGER.info("Hospital v0.6.0-beta.1 initialized.");
+		LOGGER.info("Hospital v0.6.2-beta.1 initialized.");
 	}
 
 	private static boolean isServerConsumingInteractiveBlock(net.minecraft.world.level.block.Block block) {

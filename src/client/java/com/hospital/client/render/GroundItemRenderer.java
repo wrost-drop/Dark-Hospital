@@ -55,6 +55,8 @@ public final class GroundItemRenderer {
 			case CROWBAR -> ModItems.CROWBAR;
 			case WIRE_CUTTERS -> ModItems.WIRE_CUTTERS;
 			case SCREWDRIVER -> ModItems.SCREWDRIVER;
+			case MEDKIT -> ModItems.MEDKIT;
+			case PEBBLE -> ModItems.PEBBLE;
 		};
 	}
 
@@ -100,6 +102,8 @@ public final class GroundItemRenderer {
 			float scale = (type == ObjectiveItemType.ROTOR_BLADE) ? 1.15f
 					: (type == ObjectiveItemType.WINDSHIELD) ? 0.90f
 					: (type == ObjectiveItemType.DIESEL_FUEL) ? 0.72f
+					: (type == ObjectiveItemType.MEDKIT) ? 0.68f
+					: (type == ObjectiveItemType.PEBBLE) ? 0.48f
 					: 0.62f;
 
 			boolean nearGlow = distSq <= glowRSq;

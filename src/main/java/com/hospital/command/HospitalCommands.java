@@ -102,6 +102,7 @@ public final class HospitalCommands {
 			"discharge_healthy_cd_seconds",
 			"discharge_injured_slow",
 			"discharge_injured_slow_seconds",
+			"discharge_block_interact_seconds",
 			"scream_charge_seconds",
 			"scream_charge_slow",
 			"scream_cooldown_seconds",
@@ -145,7 +146,13 @@ public final class HospitalCommands {
 			"red_stain_width",
 			"red_stain_opacity",
 			"red_stain_visible_to_doctor",
-			"lobby_max_survivors"
+			"lobby_max_survivors",
+			"medkit_max_charges",
+			"medkit_self_heal_speed",
+			"medkit_spawn_count",
+			"pebble_spawn_count",
+			"pebble_stun_seconds",
+			"pebble_throw_speed"
 	);
 
 	private HospitalCommands() {
@@ -407,6 +414,9 @@ public final class HospitalCommands {
 			HospitalMod.broadcastDoctorConfig(ctx.getSource().getServer());
 		} else {
 			HospitalMod.broadcastEscapeConfig(ctx.getSource().getServer());
+			if ("lobby_max_survivors".equals(param)) {
+				HospitalMod.getMatchManager().syncLobbyStateToAll(ctx.getSource().getServer());
+			}
 		}
 		ctx.getSource().sendSuccess(() -> Component.translatable("hospital.cmd.config.set_ok", param, rawValue), true);
 		return 1;
@@ -453,6 +463,9 @@ public final class HospitalCommands {
 			String label = r != null ? r.displayNameKey() : (roomId.isEmpty() ? "f1_13_director" : roomId);
 			String id = r != null ? r.roomId() : (roomId.isEmpty() ? "f1_13_director" : roomId);
 			inst = ObjectiveItemInstance.createRoomKey(id, label);
+		} else if (type == ObjectiveItemType.MEDKIT) {
+			int maxCharges = HospitalMod.getConfig().medkitMaxCharges;
+			inst = ObjectiveItemInstance.createWithCharges(type, maxCharges, maxCharges);
 		} else {
 			inst = ObjectiveItemInstance.create(type);
 		}

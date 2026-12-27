@@ -59,7 +59,6 @@ public class MatchManager {
 	private final Map<net.minecraft.core.BlockPos, PlayerSpawnSelector.SpawnPoint> f1GameSpawnMap = new LinkedHashMap<>();
 	private final Map<net.minecraft.core.BlockPos, PlayerSpawnSelector.SpawnPoint> f2GameSpawnMap = new LinkedHashMap<>();
 	private HospitalPayloads.MatchEndPayload lastMatchEndPayload = null;
-	private boolean pendingLobbySpawnTeleport = false;
 	private boolean startedFromCountdown = false;
 
 	public long getCurrentSeed() {
@@ -96,7 +95,6 @@ public class MatchManager {
 		PalletManager.resetAll(server);
 		HealingManager.resetAll(server);
 		ElectricChairManager.resetAll(server);
-		CombatManager.resetAll(server);
 		DoctorAbilityManager.resetAll(server);
 		ScratchMarkManager.resetAll();
 		BloodTrailManager.resetAll();
@@ -105,6 +103,7 @@ public class MatchManager {
 		MovementSpeedManager.resetAll(server);
 		PlayerAnimBroadcaster.clearAll(server);
 		SurvivorInventoryManager.resetAll(server);
+		com.hospital.objective.SpecialItemManager.resetAll(server);
 		LockedDoorManager.resetAll(server);
 		HelicopterManager.resetAll(server);
 		ElevatorManager.resetAll(server);
@@ -353,6 +352,8 @@ public class MatchManager {
 		this.state = MatchState.ENDING;
 		this.lobbyCountdownTicks = 0;
 		this.lastMatchEndPayload = null;
+		VaultManager.resetAll(server);
+		PalletManager.resetAll(server);
 		HealingManager.resetAll(server);
 		ElectricChairManager.resetAll(server);
 		CombatManager.resetAll(server);
@@ -365,6 +366,7 @@ public class MatchManager {
 		MovementSpeedManager.resetAll(server);
 		PlayerAnimBroadcaster.clearAll(server);
 		SurvivorInventoryManager.resetAll(server);
+		com.hospital.objective.SpecialItemManager.resetAll(server);
 		LockedDoorManager.resetAll(server);
 		HelicopterManager.resetAll(server);
 		ElevatorManager.resetAll(server);
@@ -372,6 +374,7 @@ public class MatchManager {
 		VentManager.resetAll(server);
 		this.endingCountdownTicks = 0;
 		this.matchElapsedTicks = 0;
+		this.roleManager.resetAllForNewMatch();
 		PlayerSnapshotManager.restoreAll(server);
 		restoreSpectatorsToAdventure(server);
 		this.roleManager.syncAll(server, this.state);
@@ -395,7 +398,6 @@ public class MatchManager {
 		PalletManager.resetAll(server);
 		HealingManager.resetAll(server);
 		ElectricChairManager.resetAll(server);
-		CombatManager.resetAll(server);
 		DoctorAbilityManager.resetAll(server);
 		ScratchMarkManager.resetAll();
 		BloodTrailManager.resetAll();
@@ -405,6 +407,7 @@ public class MatchManager {
 		MovementSpeedManager.resetAll(server);
 		PlayerAnimBroadcaster.clearAll(server);
 		SurvivorInventoryManager.resetAll(server);
+		com.hospital.objective.SpecialItemManager.resetAll(server);
 		LockedDoorManager.resetAll(server);
 		HelicopterManager.resetAll(server);
 		ElevatorManager.resetAll(server);
@@ -477,6 +480,7 @@ public class MatchManager {
 			ElevatorManager.tick(server);
 			SewerManager.tick(server);
 			VentManager.tick(server);
+			com.hospital.objective.SpecialItemManager.tick(server);
 		} else if (this.state == MatchState.ENDING && this.endingCountdownTicks > 0) {
 			this.endingCountdownTicks--;
 			if (this.endingCountdownTicks <= 0) {
@@ -490,13 +494,17 @@ public class MatchManager {
 	}
 
 	private void rerollObjectivesInternal(MinecraftServer server) {
-		long override = HospitalMod.getConfig().escapeSeedOverride;
+		com.hospital.config.HospitalConfig cfg = HospitalMod.getConfig();
+		long override = cfg.escapeSeedOverride;
 		this.currentSeed = override != 0L ? override : new java.util.Random().nextLong();
 		this.currentSpawnPlan = SpawnGraphGenerator.generate(
 				this.currentSeed,
 				this.roomCatalog,
-				HospitalMod.getConfig().helicopterFuelRequired,
-				HospitalMod.getConfig().rareTier1DirectDropChance
+				cfg.helicopterFuelRequired,
+				cfg.rareTier1DirectDropChance,
+				cfg.medkitSpawnCount,
+				cfg.medkitMaxCharges,
+				cfg.pebbleSpawnCount
 		);
 		LockedDoorManager.applyLockedGroups(this.currentSpawnPlan.lockedGroups());
 		ServerLevel overworld = server.overworld();
@@ -507,6 +515,10 @@ public class MatchManager {
 	}
 
 	public void checkAutoEndMatch(MinecraftServer server) {
+		checkAutoEndMatch(server, null);
+	}
+
+	public void checkAutoEndMatch(MinecraftServer server, UUID excludedPlayerId) {
 		if (server == null || this.state != MatchState.ACTIVE) {
 			return;
 		}
@@ -522,6 +534,10 @@ public class MatchManager {
 				continue;
 			}
 			totalSurvivors++;
+			if (excludedPlayerId != null && p.getUUID().equals(excludedPlayerId)) {
+				dead++;
+				continue;
+			}
 			SurvivorHealthState hs = this.roleManager.getData(p.getUUID()).getHealthState();
 			if (hs == SurvivorHealthState.ESCAPED) {
 				escaped++;
@@ -830,19 +846,24 @@ public class MatchManager {
 		if (server != null) {
 			HealingManager.interruptForPlayer(server, player.getUUID());
 			ElectricChairManager.cancelRescueForPlayer(server, player.getUUID());
-			this.roleManager.syncRosterToAll(server);
+			this.roleManager.syncRosterToAllExcept(server, player.getUUID());
 			syncLobbyStateToAllExcept(server, player.getUUID());
 		}
-		// Phase 5: drop carried objective items at player's disconnect position
+		// Phase 5: drop carried objective items safely on ground (if inside flying helicopter, drop on helipad edge!)
 		if (server != null && this.state == MatchState.ACTIVE) {
-			SurvivorInventoryManager.dropAllAtPlayer(server, player);
+			if (HelicopterManager.isPlayerInHelicopter(player.getUUID())) {
+				SurvivorInventoryManager.dropAllAtEscapeThreshold(
+						server, player.serverLevel(), player.getUUID(), HelicopterManager.getHeliPos().east(3));
+			} else {
+				SurvivorInventoryManager.dropAllAtPlayer(server, player);
+			}
 		}
 		HelicopterManager.onPlayerDisconnect(player);
 		SewerManager.onPlayerDisconnect(player);
 		VentManager.onPlayerDisconnect(player);
 		PlayerSnapshotManager.restorePlayer(player);
 		if (server != null) {
-			checkAutoEndMatch(server);
+			checkAutoEndMatch(server, player.getUUID());
 		}
 		HospitalMod.LOGGER.debug("Player {} disconnected in state {}", player.getScoreboardName(), this.state);
 	}
@@ -1014,9 +1035,7 @@ public class MatchManager {
 
 	private void restoreSpectatorsToAdventure(MinecraftServer server) {
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-			PlayerRole role = this.roleManager.getRole(p.getUUID());
-			if (p.gameMode.getGameModeForPlayer() == GameType.SPECTATOR
-					&& (role == PlayerRole.SURVIVOR || role == PlayerRole.DOCTOR)) {
+			if (p.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) {
 				p.setGameMode(GameType.ADVENTURE);
 			}
 		}
@@ -1036,6 +1055,7 @@ public class MatchManager {
 		TerrorRadiusManager.clearServerState();
 		ExitAuraRegistry.clearServerState();
 		SurvivorInventoryManager.clearServerState();
+		com.hospital.objective.SpecialItemManager.clearServerState();
 		LockedDoorManager.clearServerState();
 		HelicopterManager.clearServerState();
 		ElevatorManager.clearServerState();

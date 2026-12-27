@@ -78,8 +78,8 @@ public final class PalletManager {
 	private static final class StunSession {
 		final UUID playerId;
 		final ServerLevel level;
-		final double lockX;
-		final double lockZ;
+		double lockX;
+		double lockZ;
 		int remainingTicks;
 
 		StunSession(UUID playerId, ServerLevel level, double lockX, double lockZ, int remainingTicks) {
@@ -132,8 +132,12 @@ public final class PalletManager {
 		CLIENT_LOCKED_DOCTORS.clear();
 	}
 
-	public static boolean isPalletBeingBroken(BlockPos centerPos) {
-		return BREAKING_PALLETS.containsKey(centerPos);
+	public static void reanchorDoctorLock(UUID playerId, double newX, double newZ) {
+		StunSession s = ACTIVE_STUNS.get(playerId);
+		if (s != null) {
+			s.lockX = newX;
+			s.lockZ = newZ;
+		}
 	}
 
 	public static void handleInteractRequest(ServerPlayer player, HospitalPayloads.PalletInteractRequestPayload payload) {
@@ -166,6 +170,13 @@ public final class PalletManager {
 		// In LOBBY practice mode every player acts as Survivor (no stun, noise, or breaking)
 		PlayerRole effectiveRole = (!practiceMode && role == PlayerRole.DOCTOR) ? PlayerRole.DOCTOR : PlayerRole.SURVIVOR;
 		boolean isDoctor = effectiveRole == PlayerRole.DOCTOR;
+
+		// Discharge shock lockout: blocks Survivor pallet drops and pallet vaults for 1.5s
+		if (!practiceMode && !isDoctor && pData.getDischargeBlockTicks() > 0) {
+			String secs = String.format(java.util.Locale.ROOT, "%.1f", pData.getDischargeBlockTicks() / 20.0);
+			NotificationService.sendPrompt(player, "hospital.discharge.blocked_interact", secs);
+			return;
+		}
 
 		ServerLevel level = player.serverLevel();
 		BlockPos clickedPos = payload.palletPos();
@@ -293,6 +304,16 @@ public final class PalletManager {
 		}
 	}
 
+	/**
+	 * Public stun entrypoint for external stun sources such as thrown Pebbles (blindnessTicks = 0).
+	 */
+	public static void applyExternalStun(ServerPlayer doctor, ServerLevel level, int stunTicks, int blindnessTicks) {
+		if (doctor == null || level == null || stunTicks <= 0) {
+			return;
+		}
+		applyDoctorStun(doctor, level, doctor.getX(), doctor.getZ(), stunTicks, Math.max(0, blindnessTicks));
+	}
+
 	private static void applyDoctorStun(
 			ServerPlayer doctor,
 			ServerLevel level,
@@ -353,6 +374,23 @@ public final class PalletManager {
 	}
 
 	public static void tick(MinecraftServer server) {
+		// Tick lobby practice 5.0s pallet auto-reset even when matchState == LOBBY!
+		if (!LOBBY_AUTO_RESET_TIMERS.isEmpty()) {
+			Iterator<Map.Entry<BlockPos, LobbyResetEntry>> it = LOBBY_AUTO_RESET_TIMERS.entrySet().iterator();
+			while (it.hasNext()) {
+				Map.Entry<BlockPos, LobbyResetEntry> e = it.next();
+				LobbyResetEntry entry = e.getValue();
+				entry.remainingTicks--;
+				if (entry.remainingTicks <= 0) {
+					it.remove();
+					BlockPos cp = e.getKey();
+					if (entry.level.isLoaded(cp) && entry.level.getBlockState(cp).getBlock() instanceof PalletBlock) {
+						PalletBlock.setAllPartsState(entry.level, cp, entry.facing, PalletState.UPRIGHT);
+					}
+				}
+			}
+		}
+
 		if (HospitalMod.getMatchManager().getState() != MatchState.ACTIVE) {
 			if (!ACTIVE_STUNS.isEmpty() || !ACTIVE_BREAKS.isEmpty() || !SERVER_LOCKED_DOCTORS.isEmpty()) {
 				resetAll(server);
@@ -429,22 +467,6 @@ public final class PalletManager {
 							cx, cy, cz, 28, 0.9, 0.3, 0.9, 0.14
 					);
 					ServerPlayNetworking.send(player, new HospitalPayloads.PalletLockStatePayload(0, 0, 0, b.lockX, b.lockZ));
-				}
-			}
-		}
-
-		if (!LOBBY_AUTO_RESET_TIMERS.isEmpty()) {
-			Iterator<Map.Entry<BlockPos, LobbyResetEntry>> it = LOBBY_AUTO_RESET_TIMERS.entrySet().iterator();
-			while (it.hasNext()) {
-				Map.Entry<BlockPos, LobbyResetEntry> e = it.next();
-				LobbyResetEntry entry = e.getValue();
-				entry.remainingTicks--;
-				if (entry.remainingTicks <= 0) {
-					it.remove();
-					BlockPos cp = e.getKey();
-					if (entry.level.isLoaded(cp) && entry.level.getBlockState(cp).getBlock() instanceof PalletBlock) {
-						PalletBlock.setAllPartsState(entry.level, cp, entry.facing, PalletState.UPRIGHT);
-					}
 				}
 			}
 		}

@@ -467,6 +467,15 @@ public final class ClientVaultController {
 			return;
 		}
 
+		if (effectiveRole == PlayerRole.SURVIVOR) {
+			ClientGameState.PlayerHudSnapshot selfSnap = ClientGameState.getLocalEntry(player.getUUID());
+			if (selfSnap != null && selfSnap.dischargeSlowTicks() > 0) {
+				String secs = String.format(java.util.Locale.ROOT, "%.1f", selfSnap.dischargeSlowTicks() / 20.0);
+				player.displayClientMessage(Component.translatable("hospital.discharge.blocked_interact", secs), true);
+				return;
+			}
+		}
+
 		if (isLocked(bestMaster)) {
 			int secs = Math.max(1, (int) Math.ceil(getRemainingLockTicks(bestMaster) / 20.0));
 			player.displayClientMessage(Component.translatable("hospital.window.blocked_prompt", secs), true);

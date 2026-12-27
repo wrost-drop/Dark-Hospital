@@ -271,6 +271,31 @@ public final class ClientGameState {
 		if (matchEndTicksRemaining > 0) {
 			matchEndTicksRemaining--;
 		}
+		if (!ROSTER.isEmpty()) {
+			boolean rosterChanged = false;
+			for (Map.Entry<UUID, PlayerHudSnapshot> entry : ROSTER.entrySet()) {
+				PlayerHudSnapshot s = entry.getValue();
+				if (s.dischargeSlowTicks() > 0 || s.hitBoostTicks() > 0 || s.invulnTicks() > 0) {
+					entry.setValue(new PlayerHudSnapshot(
+							s.id(), s.name(), s.role(), s.healthState(),
+							s.chairStages(), s.stageTimerTicks(),
+							Math.max(0, s.invulnTicks() - 1),
+							s.healProgressTicks(), s.healTotalTicks(),
+							Math.max(0, s.dischargeSlowTicks() - 1),
+							Math.max(0, s.hitBoostTicks() - 1)
+					));
+					rosterChanged = true;
+				}
+			}
+			if (rosterChanged) {
+				CACHED_SURVIVORS.clear();
+				for (PlayerHudSnapshot s : ROSTER.values()) {
+					if (s.role() == PlayerRole.SURVIVOR) {
+						CACHED_SURVIVORS.add(s);
+					}
+				}
+			}
+		}
 		DoctorAbilitySnapshot d = doctorAbility;
 		if (d.dischargeCdTicks > 0 || d.screamCdTicks > 0 || d.slowRecoveryTicks > 0
 				|| (d.state == DoctorAbilityState.CHARGING_DISCHARGE && d.chargeTicks < d.chargeMaxTicks)

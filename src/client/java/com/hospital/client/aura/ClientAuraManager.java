@@ -163,7 +163,7 @@ public final class ClientAuraManager {
 						continue;
 					}
 					if (st.getBlock() instanceof WindowBlock) {
-						BlockPos master = WindowBlock.getMasterPos(MUT_POS, st);
+						BlockPos master = WindowBlock.getMasterPos(MUT_POS, st).immutable();
 						if (!SEEN_MASTERS.add(master)) {
 							continue;
 						}
@@ -187,7 +187,7 @@ public final class ClientAuraManager {
 						if (ps == PalletState.BROKEN) {
 							continue;
 						}
-						BlockPos center = PalletBlock.getMasterPos(MUT_POS, st);
+						BlockPos center = PalletBlock.getMasterPos(MUT_POS, st).immutable();
 						if (!SEEN_MASTERS.add(center)) {
 							continue;
 						}

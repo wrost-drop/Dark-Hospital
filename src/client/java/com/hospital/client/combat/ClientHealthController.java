@@ -21,6 +21,7 @@ public final class ClientHealthController {
 	private static final Map<UUID, HealthInfo> HEALTH_MAP = new HashMap<>();
 	private static boolean healingActive = false;
 	private static boolean localIsHealer = false;
+	private static boolean localSelfHealing = false;
 	private static int healProgressTicks = 0;
 	private static int healTotalTicks = 320;
 	private static int dripCounter = 0;
@@ -55,6 +56,10 @@ public final class ClientHealthController {
 		return localIsHealer;
 	}
 
+	public static boolean isLocalSelfHealing() {
+		return healingActive && localSelfHealing;
+	}
+
 	public static float getHealProgress() {
 		return healTotalTicks <= 0 ? 0.0f : Math.max(0.0f, Math.min(1.0f, healProgressTicks / (float) healTotalTicks));
 	}
@@ -82,6 +87,7 @@ public final class ClientHealthController {
 		}
 		healingActive = p.active();
 		localIsHealer = self.equals(p.healerId());
+		localSelfHealing = self.equals(p.healerId()) && self.equals(p.patientId());
 		healProgressTicks = p.progressTicks();
 		healTotalTicks = Math.max(1, p.totalTicks());
 	}
@@ -94,7 +100,12 @@ public final class ClientHealthController {
 		if (dripCounter % 12 != 0) {
 			return;
 		}
+		var heli = com.hospital.client.state.ClientGameState.getHelicopterState();
 		for (Player p : mc.level.players()) {
+			if (com.hospital.client.state.ClientGameState.isPlayerInVent(p.getUUID())
+					|| (heli != null && heli.passengers().contains(p.getUUID()))) {
+				continue;
+			}
 			HealthInfo info = HEALTH_MAP.get(p.getUUID());
 			if (info != null && info.state == SurvivorHealthState.INJURED) {
 				mc.level.addParticle(
@@ -111,6 +122,8 @@ public final class ClientHealthController {
 	public static void resetOnDisconnect() {
 		HEALTH_MAP.clear();
 		healingActive = false;
+		localIsHealer = false;
+		localSelfHealing = false;
 		healProgressTicks = 0;
 	}
 }

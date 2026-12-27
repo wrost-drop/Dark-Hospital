@@ -33,7 +33,7 @@ public final class ClientTerrorController {
 
 	public static void tick(Minecraft mc) {
 		LocalPlayer self = mc.player;
-		if (self == null || mc.level == null
+		if (self == null || mc.level == null || self.isSpectator()
 				|| HospitalModClient.getMatchState() != com.hospital.core.MatchState.ACTIVE
 				|| HospitalModClient.getPlayerRole() != PlayerRole.SURVIVOR) {
 			serverIntensity = 0.0f;

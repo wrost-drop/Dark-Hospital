@@ -134,6 +134,7 @@ public class WindowConfigScreen extends Screen {
 
 		addRenderableWidget(Button.builder(Component.translatable("hospital.screen.defaults"), b -> {
 			loadFrom(WindowSettings.defaults());
+			this.rebuildWidgets();
 		}).bounds(this.width / 2 - 55, btnY, btnW, 20).build());
 
 		addRenderableWidget(Button.builder(Component.translatable("hospital.screen.cancel"), b -> onClose())

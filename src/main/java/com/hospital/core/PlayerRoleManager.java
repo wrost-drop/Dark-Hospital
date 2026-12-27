@@ -42,58 +42,30 @@ public class PlayerRoleManager {
 		}
 	}
 
-	/**
-	 * Ensures a Doctor always has hospital:scalpel in hotbar slot 0 without overwriting items.
-	 */
-	public static void ensureDoctorScalpel(ServerPlayer player) {
-		if (player == null) {
-			return;
-		}
-		Inventory inv = player.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) {
-			if (inv.getItem(i).is(ModItems.SCALPEL)) {
-				return;
-			}
-		}
-		ItemStack scalpel = new ItemStack(ModItems.SCALPEL);
-		ItemStack prevSlot0 = inv.getItem(0);
-		if (prevSlot0.isEmpty()) {
-			inv.setItem(0, scalpel);
-		} else {
-			inv.setItem(0, scalpel);
-			int freeSlot = inv.getFreeSlot();
-			if (freeSlot >= 0) {
-				inv.setItem(freeSlot, prevSlot0);
-			} else {
-				player.drop(prevSlot0, false);
-			}
-		}
-		inv.setChanged();
-		player.containerMenu.broadcastChanges();
+	public void syncRosterToAll(MinecraftServer server) {
+		syncRosterToAllExcept(server, null);
 	}
 
-	public void syncRosterToAll(MinecraftServer server) {
+	public void syncRosterToAllExcept(MinecraftServer server, UUID excludedId) {
 		if (server == null) {
 			return;
 		}
-		HospitalPayloads.SyncRosterPayload payload = buildRosterPayload(server);
+		HospitalPayloads.SyncRosterPayload payload = buildRosterPayload(server, excludedId);
 		for (ServerPlayer recipient : server.getPlayerList().getPlayers()) {
-			ServerPlayNetworking.send(recipient, payload);
+			if (excludedId == null || !recipient.getUUID().equals(excludedId)) {
+				ServerPlayNetworking.send(recipient, payload);
+			}
 		}
 	}
 
-	public void syncRosterToPlayer(MinecraftServer server, ServerPlayer recipient) {
-		if (server == null || recipient == null) {
-			return;
-		}
-		ServerPlayNetworking.send(recipient, buildRosterPayload(server));
-	}
-
-	private HospitalPayloads.SyncRosterPayload buildRosterPayload(MinecraftServer server) {
+	private HospitalPayloads.SyncRosterPayload buildRosterPayload(MinecraftServer server, UUID excludedId) {
 		int healTotal = com.hospital.config.HospitalConfig.secondsToTicks(
 				com.hospital.HospitalMod.getConfig().healDurationSeconds);
 		List<HospitalPayloads.RosterEntry> entries = new ArrayList<>();
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (excludedId != null && p.getUUID().equals(excludedId)) {
+				continue;
+			}
 			PlayerMatchData d = getData(p.getUUID());
 			entries.add(new HospitalPayloads.RosterEntry(
 					p.getUUID(),
@@ -105,7 +77,7 @@ public class PlayerRoleManager {
 					d.getInvulnerabilityTicks(),
 					d.getHealProgressTicks(),
 					healTotal,
-					d.getDischargeSlowTicks(),
+					d.getDischargeBlockTicks(),
 					d.getPostHitBoostTicks()
 			));
 		}

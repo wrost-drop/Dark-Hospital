@@ -82,10 +82,6 @@ public final class SewerManager {
 		return SM;
 	}
 
-	public static void registerBarrier(ServerLevel level, BlockPos pos, Stage stage) {
-		registerBarrier(level, pos, stage, false);
-	}
-
 	public static void registerBarrier(ServerLevel level, BlockPos pos, Stage stage, boolean isCenter) {
 		if (level == null || pos == null || stage == null) {
 			return;
@@ -192,7 +188,10 @@ public final class SewerManager {
 			while (it.hasNext()) {
 				HoldSession h = it.next().getValue();
 				ServerPlayer p = server.getPlayerList().getPlayer(h.playerId);
-				if (p == null || !p.isAlive() || p.isSpectator()
+				PlayerMatchData hd = p == null ? null : HospitalMod.getMatchManager().getRoleManager().getData(h.playerId);
+				boolean stateInvalid = hd == null || hd.isInVent()
+						|| (hd.getHealthState() != SurvivorHealthState.HEALTHY && hd.getHealthState() != SurvivorHealthState.INJURED);
+				if (p == null || !p.isAlive() || p.isSpectator() || stateInvalid
 						|| Math.hypot(p.getX() - h.startX, p.getZ() - h.startZ) > 0.75
 						|| !SurvivorInventoryManager.hasItem(h.playerId, h.stage.getRequiredTool())) {
 					it.remove();
@@ -223,8 +222,7 @@ public final class SewerManager {
 				if (p.getY() >= -6.5 && p.getY() <= -2.0 && p.getZ() >= 12.0 && p.getZ() <= 16.5) {
 					if (role == PlayerRole.DOCTOR && p.getX() < -161.2) {
 						// Doctor cannot pass the exit trigger!
-						p.setPos(-161.1, p.getY(), p.getZ());
-						p.hurtMarked = true;
+						p.teleportTo(p.serverLevel(), -161.1, p.getY(), p.getZ(), p.getYRot(), p.getXRot());
 					} else if (role == PlayerRole.SURVIVOR && p.getX() <= -161.6) {
 						PlayerMatchData d = HospitalMod.getMatchManager().getRoleManager().getData(p.getUUID());
 						if (d.getHealthState() == SurvivorHealthState.HEALTHY || d.getHealthState() == SurvivorHealthState.INJURED) {
@@ -291,9 +289,15 @@ public final class SewerManager {
 	}
 
 	private static void updateExitAura(MinecraftServer server, ExitStatus status) {
-		BlockPos p = PRIMARY_BY_STAGE.get(Stage.HATCH);
-		if (p != null) {
-			ExitAuraRegistry.setStatus(server, p, status);
+		ExitAuraRegistry.setStatusByType(server, ExitType.SEWER, status);
+	}
+
+	public static void cancelHoldForPlayer(MinecraftServer server, UUID playerId) {
+		if (playerId != null && ACTIVE_HOLDS.remove(playerId) != null && server != null) {
+			ServerPlayer p = server.getPlayerList().getPlayer(playerId);
+			if (p != null) {
+				ServerPlayNetworking.send(p, new HospitalPayloads.SyncObjectiveProgressPayload(false, "", 0, 1));
+			}
 		}
 	}
 
