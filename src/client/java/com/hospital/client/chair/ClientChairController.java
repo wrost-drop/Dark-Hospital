@@ -3,16 +3,20 @@ package com.hospital.client.chair;
 import com.hospital.block.ElectricChairBlock;
 import com.hospital.block.ElectricChairBlockEntity;
 import com.hospital.chair.ChairOccupancy;
+import com.hospital.client.camera.ClientCameraController;
 import com.hospital.client.hud.EyeTransitionOverlay;
 import com.hospital.client.hud.SkillCheckOverlay;
+import com.hospital.client.state.ClientGameState;
 import com.hospital.network.HospitalPayloads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
 import java.util.Collections;
@@ -35,6 +39,7 @@ public final class ClientChairController {
 	private static int rescueProgressTicks = 0;
 	private static int rescueTotalTicks = 20;
 	private static BlockPos holdingChairPos = null;
+	private static int holdHeartbeatTicker = 0;
 	private static boolean prevSpaceDown = false;
 
 	private ClientChairController() {
@@ -59,6 +64,19 @@ public final class ClientChairController {
 
 	public static boolean isOccupantAliveOnChair(UUID entityId) {
 		return entityId != null && OCCUPIED_ALIVE_OCCUPANTS.contains(entityId);
+	}
+
+	public static BlockPos findChairPosForOccupant(UUID occupantId) {
+		if (occupantId == null) {
+			return null;
+		}
+		for (Map.Entry<BlockPos, ChairInfo> entry : CHAIRS.entrySet()) {
+			ChairInfo info = entry.getValue();
+			if (info.occupancy == ChairOccupancy.OCCUPIED_ALIVE && occupantId.equals(info.occupantId)) {
+				return entry.getKey();
+			}
+		}
+		return null;
 	}
 
 	private static void rebuildOccupiedCache() {
@@ -179,8 +197,12 @@ public final class ClientChairController {
 
 	public static void onRescueProgress(HospitalPayloads.ChairRescueProgressPayload p) {
 		rescueActive = p.active();
-		rescueProgressTicks = p.progressTicks();
+		rescueProgressTicks = p.active() ? p.progressTicks() : 0;
 		rescueTotalTicks = Math.max(1, p.totalTicks());
+		if (!p.active()) {
+			holdingChairPos = null;
+			holdHeartbeatTicker = 0;
+		}
 	}
 
 	public static void onEyeTransition(HospitalPayloads.EyeTransitionPayload p) {
@@ -226,10 +248,7 @@ public final class ClientChairController {
 		}
 		if (com.hospital.client.HospitalModClient.getMatchState() != com.hospital.core.MatchState.ACTIVE) {
 			prevSpaceDown = mc.options.keyJump.isDown();
-			if (holdingChairPos != null) {
-				ClientPlayNetworking.send(new HospitalPayloads.ChairRescueHoldPayload(holdingChairPos, false));
-				holdingChairPos = null;
-			}
+			releaseHoldIfActive(mc);
 			return;
 		}
 
@@ -250,37 +269,72 @@ public final class ClientChairController {
 		com.hospital.core.SurvivorHealthState selfHealth =
 				com.hospital.client.combat.ClientHealthController.getLocalHealthState();
 		if (mc.player.isSpectator()
-				|| com.hospital.client.HospitalModClient.getPlayerRole() == com.hospital.core.PlayerRole.SPECTATOR
+				|| com.hospital.client.HospitalModClient.getPlayerRole() != com.hospital.core.PlayerRole.SURVIVOR
+				|| ClientGameState.isPlayerInVent(mc.player.getUUID())
 				|| selfHealth == com.hospital.core.SurvivorHealthState.DEAD
 				|| selfHealth == com.hospital.core.SurvivorHealthState.ON_CHAIR) {
-			if (holdingChairPos != null) {
-				ClientPlayNetworking.send(new HospitalPayloads.ChairRescueHoldPayload(holdingChairPos, false));
-				holdingChairPos = null;
-			}
+			releaseHoldIfActive(mc);
 			return;
 		}
 
-		// RMB hold rescue targeting an OCCUPIED_ALIVE electric chair
+		// RMB hold rescue targeting EITHER an OCCUPIED_ALIVE electric chair block OR the seated Survivor
 		boolean useDown = mc.options.keyUse.isDown() && mc.screen == null;
 		BlockPos aimedChair = null;
-		if (useDown && mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {
-			BlockPos pos = bhr.getBlockPos();
-			BlockState st = mc.level.getBlockState(pos);
-			if (st.getBlock() instanceof ElectricChairBlock) {
-				BlockPos base = ElectricChairBlock.getBasePos(pos, st);
-				ChairInfo info = CHAIRS.get(base);
-				if (info != null && info.occupancy == ChairOccupancy.OCCUPIED_ALIVE) {
-					aimedChair = base;
+		if (useDown) {
+			BlockPos candidate = null;
+			if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {
+				BlockPos pos = bhr.getBlockPos();
+				BlockState st = mc.level.getBlockState(pos);
+				if (st.getBlock() instanceof ElectricChairBlock) {
+					BlockPos base = ElectricChairBlock.getBasePos(pos, st);
+					ChairInfo info = CHAIRS.get(base);
+					if (info != null && info.occupancy == ChairOccupancy.OCCUPIED_ALIVE && !info.executing) {
+						candidate = base;
+					}
+				}
+			} else if (mc.hitResult instanceof EntityHitResult ehr && ehr.getEntity() instanceof Player target) {
+				if (isOccupantAliveOnChair(target.getUUID())) {
+					BlockPos base = findChairPosForOccupant(target.getUUID());
+					ChairInfo info = base == null ? null : CHAIRS.get(base);
+					if (info != null && info.occupancy == ChairOccupancy.OCCUPIED_ALIVE && !info.executing) {
+						candidate = base;
+					}
+				}
+			}
+			if (candidate != null) {
+				double dx = (candidate.getX() + 0.5) - mc.player.getX();
+				double dz = (candidate.getZ() + 0.5) - mc.player.getZ();
+				double maxReach = ClientCameraController.getClientConfig().chairRescueReachBlocks + 0.10;
+				if (dx * dx + dz * dz <= maxReach * maxReach) {
+					aimedChair = candidate;
 				}
 			}
 		}
 
-		if (aimedChair != null && !aimedChair.equals(holdingChairPos)) {
-			holdingChairPos = aimedChair;
-			ClientPlayNetworking.send(new HospitalPayloads.ChairRescueHoldPayload(aimedChair, true));
-		} else if (aimedChair == null && holdingChairPos != null) {
-			ClientPlayNetworking.send(new HospitalPayloads.ChairRescueHoldPayload(holdingChairPos, false));
+		if (aimedChair != null) {
+			if (!aimedChair.equals(holdingChairPos)) {
+				holdingChairPos = aimedChair;
+				holdHeartbeatTicker = 0;
+				ClientPlayNetworking.send(new HospitalPayloads.ChairRescueHoldPayload(aimedChair, true));
+			} else {
+				holdHeartbeatTicker++;
+				if (holdHeartbeatTicker % 5 == 0) {
+					ClientPlayNetworking.send(new HospitalPayloads.ChairRescueHoldPayload(aimedChair, true));
+				}
+			}
+		} else {
+			releaseHoldIfActive(mc);
+		}
+	}
+
+	private static void releaseHoldIfActive(Minecraft mc) {
+		if (holdingChairPos != null) {
+			BlockPos pos = holdingChairPos;
 			holdingChairPos = null;
+			holdHeartbeatTicker = 0;
+			if (mc != null && mc.getConnection() != null) {
+				ClientPlayNetworking.send(new HospitalPayloads.ChairRescueHoldPayload(pos, false));
+			}
 		}
 	}
 
@@ -290,6 +344,7 @@ public final class ClientChairController {
 		rescueActive = false;
 		rescueProgressTicks = 0;
 		holdingChairPos = null;
+		holdHeartbeatTicker = 0;
 		prevSpaceDown = false;
 		SkillCheckOverlay.clear();
 		EyeTransitionOverlay.clear();

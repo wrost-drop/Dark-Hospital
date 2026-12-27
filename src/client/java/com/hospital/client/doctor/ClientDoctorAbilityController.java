@@ -109,7 +109,8 @@ public final class ClientDoctorAbilityController {
 					|| block instanceof com.hospital.block.ElevatorReaderBlock
 					|| block instanceof com.hospital.block.ElectricalPanelBlock
 					|| block instanceof com.hospital.block.VentHatchBlock
-					|| (block instanceof com.hospital.block.HelicopterBlock
+					|| ((block instanceof com.hospital.block.HelicopterBlock
+							|| block instanceof com.hospital.block.HelicopterPartBlock)
 							&& com.hospital.client.objective.ClientObjectiveController.isDoctorHeliEjectable())) {
 				return false;
 			}
@@ -145,17 +146,22 @@ public final class ClientDoctorAbilityController {
 	}
 
 	private static void releaseAllIfHeld() {
+		boolean connected = Minecraft.getInstance().getConnection() != null;
 		if (dischargeHolding) {
 			dischargeHolding = false;
-			ClientPlayNetworking.send(new HospitalPayloads.DoctorAbilityInputPayload(
-					DoctorAbilityManager.ABILITY_DISCHARGE, false
-			));
+			if (connected) {
+				ClientPlayNetworking.send(new HospitalPayloads.DoctorAbilityInputPayload(
+						DoctorAbilityManager.ABILITY_DISCHARGE, false
+				));
+			}
 		}
 		if (screamHolding) {
 			screamHolding = false;
-			ClientPlayNetworking.send(new HospitalPayloads.DoctorAbilityInputPayload(
-					DoctorAbilityManager.ABILITY_WAILING_SCREAM, false
-			));
+			if (connected) {
+				ClientPlayNetworking.send(new HospitalPayloads.DoctorAbilityInputPayload(
+						DoctorAbilityManager.ABILITY_WAILING_SCREAM, false
+				));
+			}
 		}
 	}
 

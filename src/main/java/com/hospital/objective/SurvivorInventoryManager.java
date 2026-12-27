@@ -35,6 +35,7 @@ public final class SurvivorInventoryManager {
 	private static final Random RNG = new Random();
 
 	private static final Map<UUID, ObjectiveItemInstance[]> INVENTORIES = new HashMap<>();
+	private static final Map<UUID, ObjectiveItemInstance> SPECIAL_SLOTS = new HashMap<>();
 	private static final Map<UUID, Integer> SELECTED_SLOT = new HashMap<>();
 	private static final Map<UUID, GroundItemRecord> GROUND_ITEMS = new HashMap<>();
 
@@ -65,7 +66,9 @@ public final class SurvivorInventoryManager {
 					this.item.targetRoomId(),
 					this.item.displayKey(),
 					this.item.displayArg(),
-					this.x, this.y, this.z, this.yawDeg
+					this.x, this.y, this.z, this.yawDeg,
+					this.item.charges(),
+					this.item.maxCharges()
 			);
 		}
 	}
@@ -73,6 +76,11 @@ public final class SurvivorInventoryManager {
 	public static int getMaxSlots() {
 		HospitalConfig cfg = HospitalMod.getConfig();
 		return cfg == null ? DEFAULT_SLOT_COUNT : Math.max(1, cfg.survivorMaxObjectiveItems);
+	}
+
+	/** Total UI slot count: 1 dedicated Special slot (index 0 / key 1) + standard objective slots (indices 1..N / keys 2..N+1). */
+	public static int getTotalUiSlots() {
+		return 1 + getMaxSlots();
 	}
 
 	private static ObjectiveItemInstance[] getOrCreateSlots(UUID playerId) {
@@ -90,18 +98,56 @@ public final class SurvivorInventoryManager {
 	}
 
 	public static int getSelectedSlot(UUID playerId) {
-		int cap = getMaxSlots();
+		int maxUiIdx = getMaxSlots(); // 0 = Special, 1..getMaxSlots() = Standard
 		int sel = SELECTED_SLOT.getOrDefault(playerId, 0);
-		return Math.max(0, Math.min(cap - 1, sel));
+		return Math.max(0, Math.min(maxUiIdx, sel));
 	}
 
 	public static void handleSelectSlot(ServerPlayer player, int slotIndex) {
 		if (player == null) {
 			return;
 		}
-		int clamped = Math.max(0, Math.min(getMaxSlots() - 1, slotIndex));
-		SELECTED_SLOT.put(player.getUUID(), clamped);
+		int clamped = Math.max(0, Math.min(getMaxSlots(), slotIndex));
+		Integer prev = SELECTED_SLOT.put(player.getUUID(), clamped);
+		if (prev != null && prev == 0 && clamped != 0 && player.getServer() != null) {
+			com.hospital.combat.HealingManager.interruptForPlayer(player.getServer(), player.getUUID());
+		}
 		syncInventoryToPlayer(player);
+	}
+
+	public static ObjectiveItemInstance getSpecialItem(UUID playerId) {
+		return playerId == null ? null : SPECIAL_SLOTS.get(playerId);
+	}
+
+	public static ObjectiveItemInstance updateSpecialItemCharges(ServerPlayer player, int nextCharges) {
+		if (player == null) {
+			return null;
+		}
+		UUID id = player.getUUID();
+		ObjectiveItemInstance cur = SPECIAL_SLOTS.get(id);
+		if (cur == null) {
+			return null;
+		}
+		if (nextCharges <= 0) {
+			SPECIAL_SLOTS.remove(id);
+			syncInventoryToPlayer(player);
+			return null;
+		}
+		ObjectiveItemInstance updated = cur.withCharges(nextCharges);
+		SPECIAL_SLOTS.put(id, updated);
+		syncInventoryToPlayer(player);
+		return updated;
+	}
+
+	public static ObjectiveItemInstance consumeSpecialItem(ServerPlayer player) {
+		if (player == null) {
+			return null;
+		}
+		ObjectiveItemInstance removed = SPECIAL_SLOTS.remove(player.getUUID());
+		if (removed != null) {
+			syncInventoryToPlayer(player);
+		}
+		return removed;
 	}
 
 	public static boolean hasItem(UUID playerId, ObjectiveItemType type) {
@@ -120,6 +166,7 @@ public final class SurvivorInventoryManager {
 		return false;
 	}
 
+	/** Returns unified UI slot index (1..maxSlots) for the matching key in standard slots, or -1 if absent. */
 	public static int findSlotWithUnlockingKey(UUID playerId, String groupId) {
 		ObjectiveItemInstance[] slots = INVENTORIES.get(playerId);
 		if (slots == null || groupId == null) {
@@ -127,12 +174,13 @@ public final class SurvivorInventoryManager {
 		}
 		for (int i = 0; i < slots.length; i++) {
 			if (slots[i] != null && slots[i].unlocksGroup(groupId)) {
-				return i;
+				return i + 1;
 			}
 		}
 		return -1;
 	}
 
+	/** Returns unified UI slot index (1..maxSlots) for the matching item type in standard slots, or -1 if absent. */
 	public static int findSlotWithType(UUID playerId, ObjectiveItemType type) {
 		ObjectiveItemInstance[] slots = INVENTORIES.get(playerId);
 		if (slots == null || type == null) {
@@ -140,45 +188,90 @@ public final class SurvivorInventoryManager {
 		}
 		for (int i = 0; i < slots.length; i++) {
 			if (slots[i] != null && slots[i].type() == type) {
-				return i;
+				return i + 1;
 			}
 		}
 		return -1;
 	}
 
+	/** Unified UI slot getter: 0 = Special slot, 1..maxSlots = Standard slots. */
 	public static ObjectiveItemInstance getSlot(UUID playerId, int slotIndex) {
-		ObjectiveItemInstance[] slots = INVENTORIES.get(playerId);
-		if (slots == null || slotIndex < 0 || slotIndex >= slots.length) {
+		if (playerId == null || slotIndex < 0) {
 			return null;
 		}
-		return slots[slotIndex];
+		if (slotIndex == 0) {
+			return SPECIAL_SLOTS.get(playerId);
+		}
+		ObjectiveItemInstance[] slots = INVENTORIES.get(playerId);
+		int stdIdx = slotIndex - 1;
+		if (slots == null || stdIdx < 0 || stdIdx >= slots.length) {
+			return null;
+		}
+		return slots[stdIdx];
 	}
 
-	public static boolean tryAddItem(ServerPlayer player, ObjectiveItemInstance item) {
-		if (player == null || item == null) {
+	/** Headless-testable insertion routing: SPECIAL -> slot 0, standard -> slots 1..cap. */
+	public static boolean tryAddItemRaw(UUID playerId, ObjectiveItemInstance item) {
+		if (playerId == null || item == null || item.type() == null) {
 			return false;
 		}
-		ObjectiveItemInstance[] slots = getOrCreateSlots(player.getUUID());
+		if (item.type().isSpecial()) {
+			if (SPECIAL_SLOTS.containsKey(playerId)) {
+				return false;
+			}
+			SPECIAL_SLOTS.put(playerId, item);
+			return true;
+		}
+		ObjectiveItemInstance[] slots = getOrCreateSlots(playerId);
 		for (int i = 0; i < slots.length; i++) {
 			if (slots[i] == null) {
 				slots[i] = item;
-				syncInventoryToPlayer(player);
 				return true;
 			}
 		}
 		return false;
 	}
 
+	public static boolean tryAddItem(ServerPlayer player, ObjectiveItemInstance item) {
+		if (player == null || item == null) {
+			return false;
+		}
+		if (!tryAddItemRaw(player.getUUID(), item)) {
+			return false;
+		}
+		syncInventoryToPlayer(player);
+		return true;
+	}
+
+	/** Unified UI slot consume: 0 = Special slot, 1..maxSlots = Standard slots. */
+	public static ObjectiveItemInstance consumeSlotRaw(UUID playerId, int slotIndex) {
+		if (playerId == null || slotIndex < 0) {
+			return null;
+		}
+		if (slotIndex == 0) {
+			return SPECIAL_SLOTS.remove(playerId);
+		}
+		ObjectiveItemInstance[] slots = INVENTORIES.get(playerId);
+		int stdIdx = slotIndex - 1;
+		if (slots == null || stdIdx < 0 || stdIdx >= slots.length || slots[stdIdx] == null) {
+			return null;
+		}
+		ObjectiveItemInstance removed = slots[stdIdx];
+		slots[stdIdx] = null;
+		return removed;
+	}
+
 	public static ObjectiveItemInstance consumeSlot(ServerPlayer player, int slotIndex) {
 		if (player == null) {
 			return null;
 		}
-		ObjectiveItemInstance[] slots = INVENTORIES.get(player.getUUID());
-		if (slots == null || slotIndex < 0 || slotIndex >= slots.length || slots[slotIndex] == null) {
+		ObjectiveItemInstance removed = consumeSlotRaw(player.getUUID(), slotIndex);
+		if (removed == null) {
 			return null;
 		}
-		ObjectiveItemInstance removed = slots[slotIndex];
-		slots[slotIndex] = null;
+		if (slotIndex == 0 && player.getServer() != null) {
+			com.hospital.combat.HealingManager.interruptForPlayer(player.getServer(), player.getUUID());
+		}
 		syncInventoryToPlayer(player);
 		return removed;
 	}
@@ -277,10 +370,27 @@ public final class SurvivorInventoryManager {
 		if (dx * dx + dy * dy + dz * dz > maxReach * maxReach) {
 			return;
 		}
+		// Line-of-sight guard: prevent grabbing keys/items through closed locked doors or solid walls
+		Vec3 eye = player.getEyePosition();
+		Vec3 itemPos = new Vec3(rec.x, rec.y + 0.12, rec.z);
+		var clip = player.serverLevel().clip(new net.minecraft.world.level.ClipContext(
+				eye, itemPos,
+				net.minecraft.world.level.ClipContext.Block.COLLIDER,
+				net.minecraft.world.level.ClipContext.Fluid.NONE,
+				player
+		));
+		if (clip.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+				&& clip.getLocation().distanceToSqr(eye) + 0.04 < itemPos.distanceToSqr(eye)) {
+			return;
+		}
 
 		if (!tryAddItem(player, rec.item)) {
-			NotificationService.sendPrompt(player, "hospital.inventory.full",
-					countOccupiedSlots(player.getUUID()), getMaxSlots());
+			if (rec.item.type().isSpecial()) {
+				NotificationService.sendPrompt(player, "hospital.inventory.special_full");
+			} else {
+				NotificationService.sendPrompt(player, "hospital.inventory.full",
+						countOccupiedSlots(player.getUUID()), getMaxSlots());
+			}
 			return;
 		}
 
@@ -311,7 +421,7 @@ public final class SurvivorInventoryManager {
 		if (hs != SurvivorHealthState.HEALTHY && hs != SurvivorHealthState.INJURED) {
 			return;
 		}
-		if (data.isInVent()) {
+		if (data.isInVent() || com.hospital.escape.helicopter.HelicopterManager.isPlayerInHelicopter(player.getUUID())) {
 			return;
 		}
 		ObjectiveItemInstance dropped = consumeSlot(player, slotIndex);
@@ -339,16 +449,25 @@ public final class SurvivorInventoryManager {
 	 * Drops all carried items on walkable floor tiles near a chair (used on DEATH, NOT while alive on chair!).
 	 */
 	public static void dropAllNear(MinecraftServer server, ServerLevel level, UUID playerId, BlockPos center) {
+		ObjectiveItemInstance special = SPECIAL_SLOTS.remove(playerId);
 		ObjectiveItemInstance[] slots = INVENTORIES.remove(playerId);
 		SELECTED_SLOT.remove(playerId);
-		if (slots == null || level == null || center == null) {
+		if ((special == null && slots == null) || level == null || center == null) {
 			return;
 		}
-		int idx = 0;
-		for (ObjectiveItemInstance item : slots) {
-			if (item == null) {
-				continue;
+		List<ObjectiveItemInstance> toDrop = new ArrayList<>();
+		if (special != null) {
+			toDrop.add(special);
+		}
+		if (slots != null) {
+			for (ObjectiveItemInstance item : slots) {
+				if (item != null) {
+					toDrop.add(item);
+				}
 			}
+		}
+		int idx = 0;
+		for (ObjectiveItemInstance item : toDrop) {
 			double angle = idx * 2.0943951023931953;
 			double dist = 0.75 + (idx / 3) * 0.4;
 			double tx = center.getX() + 0.5 + Math.cos(angle) * dist;
@@ -388,19 +507,25 @@ public final class SurvivorInventoryManager {
 		if (player == null) {
 			return;
 		}
+		ObjectiveItemInstance special = SPECIAL_SLOTS.get(player.getUUID());
 		ObjectiveItemInstance[] slots = getOrCreateSlots(player.getUUID());
-		List<HospitalPayloads.InventorySlotNetEntry> list = new ArrayList<>(slots.length);
+		List<HospitalPayloads.InventorySlotNetEntry> list = new ArrayList<>(1 + slots.length);
+		list.add(toSlotNet(special));
 		for (ObjectiveItemInstance item : slots) {
-			if (item == null) {
-				list.add(HospitalPayloads.InventorySlotNetEntry.EMPTY);
-			} else {
-				list.add(new HospitalPayloads.InventorySlotNetEntry(
-						true, item.instanceId(), item.type().getId(),
-						item.targetRoomId(), item.displayKey(), item.displayArg()
-				));
-			}
+			list.add(toSlotNet(item));
 		}
 		ServerPlayNetworking.send(player, new HospitalPayloads.SyncInventoryPayload(getSelectedSlot(player.getUUID()), list));
+	}
+
+	private static HospitalPayloads.InventorySlotNetEntry toSlotNet(ObjectiveItemInstance item) {
+		if (item == null) {
+			return HospitalPayloads.InventorySlotNetEntry.EMPTY;
+		}
+		return new HospitalPayloads.InventorySlotNetEntry(
+				true, item.instanceId(), item.type().getId(),
+				item.targetRoomId(), item.displayKey(), item.displayArg(),
+				item.charges(), item.maxCharges()
+		);
 	}
 
 	public static void syncGroundItemsToPlayer(ServerPlayer player) {
@@ -430,6 +555,7 @@ public final class SurvivorInventoryManager {
 
 	public static void resetAll(MinecraftServer server) {
 		INVENTORIES.clear();
+		SPECIAL_SLOTS.clear();
 		SELECTED_SLOT.clear();
 		GROUND_ITEMS.clear();
 		if (server != null) {
@@ -442,6 +568,7 @@ public final class SurvivorInventoryManager {
 
 	public static void clearServerState() {
 		INVENTORIES.clear();
+		SPECIAL_SLOTS.clear();
 		SELECTED_SLOT.clear();
 		GROUND_ITEMS.clear();
 	}

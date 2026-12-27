@@ -19,10 +19,12 @@ public enum ObjectiveItemType {
 	DIESEL_FUEL("diesel_fuel", Category.FUEL, true, "item.hospital.diesel_fuel"),
 	CROWBAR("crowbar", Category.TOOL, false, "item.hospital.crowbar"),
 	WIRE_CUTTERS("wire_cutters", Category.TOOL, false, "item.hospital.wire_cutters"),
-	SCREWDRIVER("screwdriver", Category.TOOL, false, "item.hospital.screwdriver");
+	SCREWDRIVER("screwdriver", Category.TOOL, false, "item.hospital.screwdriver"),
+	MEDKIT("medkit", Category.SPECIAL, true, "item.hospital.medkit"),
+	PEBBLE("pebble", Category.SPECIAL, true, "item.hospital.pebble");
 
 	public enum Category {
-		KEY, KEYCARD, PART, FUEL, TOOL
+		KEY, KEYCARD, PART, FUEL, TOOL, SPECIAL
 	}
 
 	private final String id;
@@ -55,6 +57,18 @@ public enum ObjectiveItemType {
 
 	public boolean isReusableTool() {
 		return this.category == Category.TOOL;
+	}
+
+	public boolean isSpecial() {
+		return this.category == Category.SPECIAL;
+	}
+
+	public int getDefaultMaxCharges() {
+		return switch (this) {
+			case MEDKIT -> 16;
+			case PEBBLE -> 1;
+			default -> 0;
+		};
 	}
 
 	public static ObjectiveItemType fromId(String raw) {

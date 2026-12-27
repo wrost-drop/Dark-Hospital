@@ -24,14 +24,14 @@ public class DoctorConfigScreen extends Screen {
 	private final List<String> labelKeys = new ArrayList<>();
 	private int page = 0;
 
-	private double dCharge, dRange, dWidth, dChargeSlow, dCancelSlow, dPostSlow, dCd, dHealthyCd, dInjSlow, dInjSlowSec;
+	private double dCharge, dRange, dWidth, dChargeSlow, dCancelSlow, dPostSlow, dCd, dHealthyCd, dInjSlow, dInjSlowSec, dBlockSec;
 	private double sCharge, sChargeSlow, sCd, sAura, sNoise, terrorRadius, scratchSec, chaseAuraRadius;
 	private boolean visualHeart, scratchDocOnly, enableChaseAuras, showDefaultHud, enforceAtmosphere;
 	private double survSpeed, docOverSprint, floorB1F1, floorF1F2, floorF2Roof;
 	private boolean redStainEnabled, redStainVisibleToDoctor;
 	private double redStainLength, redStainWidth, redStainOpacity;
 
-	private EditBox dChargeBox, dRangeBox, dWidthBox, dChargeSlowBox, dCancelSlowBox, dPostSlowBox, dCdBox, dHealthyCdBox, dInjSlowBox, dInjSlowSecBox;
+	private EditBox dChargeBox, dRangeBox, dWidthBox, dChargeSlowBox, dCancelSlowBox, dPostSlowBox, dCdBox, dBlockSecBox;
 	private EditBox sChargeBox, sChargeSlowBox, sCdBox, sAuraBox, sNoiseBox, terrorRadiusBox;
 	private EditBox scratchSecBox, chaseAuraRadiusBox, survSpeedBox, docOverSprintBox, floorB1F1Box, floorF1F2Box, floorF2RoofBox;
 	private EditBox redStainLengthBox, redStainWidthBox, redStainOpacityBox;
@@ -52,6 +52,7 @@ public class DoctorConfigScreen extends Screen {
 		this.dHealthyCd = s.dischargeHealthyHitCooldownSeconds();
 		this.dInjSlow = s.dischargeInjuredSlowFraction();
 		this.dInjSlowSec = s.dischargeInjuredSlowSeconds();
+		this.dBlockSec = s.dischargeBlockInteractSeconds();
 
 		this.sCharge = s.wailingScreamChargeSeconds();
 		this.sChargeSlow = s.wailingScreamChargeSlowFraction();
@@ -88,9 +89,7 @@ public class DoctorConfigScreen extends Screen {
 			this.dCancelSlow = parseD(this.dCancelSlowBox, this.dCancelSlow);
 			this.dPostSlow = parseD(this.dPostSlowBox, this.dPostSlow);
 			this.dCd = parseD(this.dCdBox, this.dCd);
-			this.dHealthyCd = parseD(this.dHealthyCdBox, this.dHealthyCd);
-			this.dInjSlow = parseD(this.dInjSlowBox, this.dInjSlow);
-			this.dInjSlowSec = parseD(this.dInjSlowSecBox, this.dInjSlowSec);
+			this.dBlockSec = parseD(this.dBlockSecBox, this.dBlockSec);
 		} else if (page == 1) {
 			this.sCharge = parseD(this.sChargeBox, this.sCharge);
 			this.sChargeSlow = parseD(this.sChargeSlowBox, this.sChargeSlow);
@@ -129,9 +128,7 @@ public class DoctorConfigScreen extends Screen {
 			this.dCancelSlowBox = addField(colL, 110, "hospital.dcfg.d_cancel_slow", fmt(this.dCancelSlow));
 			this.dPostSlowBox = addField(colR, 110, "hospital.dcfg.d_post_slow", fmt(this.dPostSlow));
 			this.dCdBox = addField(colL, 146, "hospital.dcfg.d_cd", fmt(this.dCd));
-			this.dHealthyCdBox = addField(colR, 146, "hospital.dcfg.d_healthy_cd", fmt(this.dHealthyCd));
-			this.dInjSlowBox = addField(colL, 182, "hospital.dcfg.d_inj_slow", fmt(this.dInjSlow));
-			this.dInjSlowSecBox = addField(colR, 182, "hospital.dcfg.d_inj_slow_sec", fmt(this.dInjSlowSec));
+			this.dBlockSecBox = addField(colR, 146, "hospital.dcfg.d_block_sec", fmt(this.dBlockSec));
 		} else if (page == 1) {
 			this.sChargeBox = addField(colL, 38, "hospital.dcfg.s_charge", fmt(this.sCharge));
 			this.sChargeSlowBox = addField(colR, 38, "hospital.dcfg.s_charge_slow", fmt(this.sChargeSlow));
@@ -227,7 +224,8 @@ public class DoctorConfigScreen extends Screen {
 				this.scratchSec, this.scratchDocOnly, this.enableChaseAuras, this.chaseAuraRadius,
 				this.showDefaultHud, this.enforceAtmosphere, this.survSpeed, this.docOverSprint,
 				this.floorB1F1, this.floorF1F2, this.floorF2Roof,
-				this.redStainEnabled, this.redStainLength, this.redStainWidth, this.redStainOpacity, this.redStainVisibleToDoctor
+				this.redStainEnabled, this.redStainLength, this.redStainWidth, this.redStainOpacity, this.redStainVisibleToDoctor,
+				this.dBlockSec
 		);
 		ClientGameState.applyDoctorConfig(next);
 		ClientPlayNetworking.send(new HospitalPayloads.UpdateDoctorConfigPayload(next));

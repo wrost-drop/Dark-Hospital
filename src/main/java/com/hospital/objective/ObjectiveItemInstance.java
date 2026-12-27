@@ -11,8 +11,20 @@ public record ObjectiveItemInstance(
 		ObjectiveItemType type,
 		String targetRoomId,
 		String displayKey,
-		String displayArg
+		String displayArg,
+		int charges,
+		int maxCharges
 ) {
+	public ObjectiveItemInstance(
+			UUID instanceId,
+			ObjectiveItemType type,
+			String targetRoomId,
+			String displayKey,
+			String displayArg
+	) {
+		this(instanceId, type, targetRoomId, displayKey, displayArg, 0, 0);
+	}
+
 	public ObjectiveItemInstance {
 		if (instanceId == null) {
 			instanceId = UUID.randomUUID();
@@ -26,10 +38,55 @@ public record ObjectiveItemInstance(
 		if (displayArg == null) {
 			displayArg = "";
 		}
+		if (maxCharges < 0) {
+			maxCharges = 0;
+		}
+		if (charges < 0) {
+			charges = 0;
+		}
+		if (maxCharges > 0 && charges > maxCharges) {
+			charges = maxCharges;
+		}
 	}
 
 	public static ObjectiveItemInstance create(ObjectiveItemType type) {
-		return new ObjectiveItemInstance(UUID.randomUUID(), type, "", type.getTranslationKey(), "");
+		int def = type == null ? 0 : type.getDefaultMaxCharges();
+		return new ObjectiveItemInstance(
+				UUID.randomUUID(),
+				type,
+				"",
+				type == null ? "" : type.getTranslationKey(),
+				"",
+				def,
+				def
+		);
+	}
+
+	public static ObjectiveItemInstance createWithCharges(ObjectiveItemType type, int charges, int maxCharges) {
+		int safeMax = Math.max(0, maxCharges);
+		int safeCharges = Math.max(0, safeMax > 0 ? Math.min(charges, safeMax) : charges);
+		return new ObjectiveItemInstance(
+				UUID.randomUUID(),
+				type,
+				"",
+				type == null ? "" : type.getTranslationKey(),
+				"",
+				safeCharges,
+				safeMax
+		);
+	}
+
+	public ObjectiveItemInstance withCharges(int nextCharges) {
+		int safe = Math.max(0, this.maxCharges > 0 ? Math.min(nextCharges, this.maxCharges) : nextCharges);
+		return new ObjectiveItemInstance(
+				this.instanceId,
+				this.type,
+				this.targetRoomId,
+				this.displayKey,
+				this.displayArg,
+				safe,
+				this.maxCharges
+		);
 	}
 
 	public static ObjectiveItemInstance createRoomKey(String roomId, String roomLabel) {
@@ -38,7 +95,9 @@ public record ObjectiveItemInstance(
 				ObjectiveItemType.KEY_ROOM,
 				roomId == null ? "" : roomId,
 				"item.hospital.key_room_named",
-				roomLabel == null ? roomId : roomLabel
+				roomLabel == null ? roomId : roomLabel,
+				0,
+				0
 		);
 	}
 

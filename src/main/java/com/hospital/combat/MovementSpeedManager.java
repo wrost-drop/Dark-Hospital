@@ -97,13 +97,8 @@ public final class MovementSpeedManager {
 						Math.max(0.0, cfg.survivorHitBoostMultiplier - 1.0),
 						AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
 				);
-				syncModifier(
-						speedAttr,
-						SURVIVOR_DISCHARGE_SLOW_ID,
-						data.getDischargeSlowTicks() > 0,
-						-cfg.dischargeInjuredSlowFraction,
-						AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
-				);
+				// Discharge no longer slows Survivors (DbD-style vault/pallet block only)
+				removeIfPresent(speedAttr, SURVIVOR_DISCHARGE_SLOW_ID);
 			} else {
 				clearAll(player);
 			}

@@ -335,7 +335,6 @@ public final class DoctorAbilityManager {
 				originX, floorY, originZ, dirX, dirZ, effectiveRange, halfWidth, candidates
 		);
 
-		boolean hitHealthy = false;
 		if (hit != null && server != null) {
 			ServerPlayer victim = server.getPlayerList().getPlayer(hit.id());
 			if (victim != null) {
@@ -345,20 +344,16 @@ public final class DoctorAbilityManager {
 						victim.getX(), victim.getY() + 1.0, victim.getZ(),
 						22, 0.35, 0.5, 0.35, 0.12
 				);
-				if (vData.getHealthState() == SurvivorHealthState.HEALTHY) {
-					hitHealthy = true;
-					CombatManager.applyDischargeHealthyHit(server, victim, cfg);
-				} else if (vData.getHealthState() == SurvivorHealthState.INJURED) {
-					int slowTicks = HospitalConfig.secondsToTicks(cfg.dischargeInjuredSlowSeconds);
-					vData.setDischargeSlowTicks(slowTicks);
-					HospitalMod.getMatchManager().getRoleManager().syncRosterToAll(server);
-				}
+				level.playSound(null, victim.getX(), victim.getY() + 1.1, victim.getZ(),
+						ModSounds.DISCHARGE_RELEASE, SoundSource.PLAYERS, 0.75f, 1.65f);
+				// DbD-style Discharge: zero damage and zero slow — blocks windows & pallets for 1.5s
+				int blockTicks = HospitalConfig.secondsToTicks(cfg.dischargeBlockInteractSeconds);
+				vData.setDischargeBlockTicks(blockTicks);
+				HospitalMod.getMatchManager().getRoleManager().syncRosterToAll(server);
 			}
 		}
 
-		int cdTicks = HospitalConfig.secondsToTicks(
-				hitHealthy ? cfg.dischargeHealthyHitCooldownSeconds : cfg.dischargeCooldownSeconds
-		);
+		int cdTicks = HospitalConfig.secondsToTicks(cfg.dischargeCooldownSeconds);
 		session.dischargeCdMaxTicks = cdTicks;
 		session.dischargeCdTicks = cdTicks;
 

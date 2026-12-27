@@ -114,9 +114,11 @@ public final class HospitalHudRenderer {
 					ClientPalletController.getBreakProgress(), "hospital.pallet.breaking", 0xFFD9534F, 0xFFFFE6A0);
 		}
 		if (ClientHealthController.isLocalHealingActive()) {
-			String key = ClientHealthController.isLocalHealer()
-					? "hospital.heal.progress_healing"
-					: "hospital.heal.progress_receiving";
+			String key = ClientHealthController.isLocalSelfHealing()
+					? "hospital.heal.progress_self"
+					: (ClientHealthController.isLocalHealer()
+							? "hospital.heal.progress_healing"
+							: "hospital.heal.progress_receiving");
 			drawProgressBar(g, font, w, h - 110,
 					ClientHealthController.getHealProgress(), key, 0xFF38C96B, 0xFFD6FFE3);
 		}
@@ -165,7 +167,7 @@ public final class HospitalHudRenderer {
 				ClientGameState.PlayerHudSnapshot selfSnap = ClientGameState.getLocalEntry(mc.player.getUUID());
 				if (selfSnap != null && selfSnap.dischargeSlowTicks() > 0) {
 					g.drawCenteredString(font,
-							Component.translatable("hospital.hud.discharge_slowed"),
+							Component.translatable("hospital.hud.discharge_shocked"),
 							w / 2, h - 66, 0xFF66E0FF);
 				}
 				renderContextualPrompt(g, font, mc, w, h, role);
@@ -421,25 +423,53 @@ public final class HospitalHudRenderer {
 
 	private static void renderSurvivorSlotBar(GuiGraphics g, Font font, Minecraft mc, int w, int h) {
 		List<HospitalPayloads.InventorySlotNetEntry> slots = ClientGameState.getInventorySlots();
-		int maxSlots = Math.max(3, ClientGameState.getEscapeConfig().survivorMaxObjectiveItems);
-		int count = Math.max(maxSlots, slots.size());
+		int maxStd = Math.max(1, ClientGameState.getEscapeConfig().survivorMaxObjectiveItems);
+		int count = Math.max(1 + maxStd, slots.size());
 		int slotSize = 32;
 		int gap = 5;
-		int totalW = count * slotSize + (count - 1) * gap;
+		int specialDividerGap = 12;
+		int totalW = count * slotSize + Math.max(0, count - 2) * gap + (count > 1 ? specialDividerGap : 0);
 		int startX = (w - totalW) / 2;
 		int y = h - slotSize - 10;
 		int sel = Math.max(0, Math.min(count - 1, ClientGameState.getSelectedSlot()));
 
 		for (int i = 0; i < count; i++) {
-			int x = startX + i * (slotSize + gap);
+			int x = (i == 0)
+					? startX
+					: startX + slotSize + specialDividerGap + (i - 1) * (slotSize + gap);
 			boolean selected = (i == sel);
-			g.fill(x - 1, y - 1, x + slotSize + 1, y + slotSize + 1, selected ? 0xFFF4E4BA : 0xFF3E4856);
-			g.fill(x, y, x + slotSize, y + slotSize, selected ? 0xEE1B222D : 0xCC0F141B);
+			boolean isSpecial = (i == 0);
+			int borderColor = selected ? 0xFFF4E4BA : (isSpecial ? 0xFF8C4646 : 0xFF3E4856);
+			int bgColor = selected ? 0xEE1B222D : (isSpecial ? 0xCC181014 : 0xCC0F141B);
+			g.fill(x - 1, y - 1, x + slotSize + 1, y + slotSize + 1, borderColor);
+			g.fill(x, y, x + slotSize, y + slotSize, bgColor);
+
+			if (i == 0 && count > 1) {
+				// Subtle vertical divider line separating Special slot (1) from Objective slots (2..4)
+				int divX = x + slotSize + specialDividerGap / 2;
+				g.fill(divX, y + 3, divX + 1, y + slotSize - 3, 0x88586578);
+			}
 
 			if (i < slots.size() && slots.get(i).occupied()) {
-				ObjectiveItemType type = ObjectiveItemType.fromId(slots.get(i).itemTypeId());
+				HospitalPayloads.InventorySlotNetEntry entry = slots.get(i);
+				ObjectiveItemType type = ObjectiveItemType.fromId(entry.itemTypeId());
 				if (type != null) {
-					g.renderItem(GroundItemRenderer.cachedStack(type), x + 8, y + 8);
+					g.renderItem(GroundItemRenderer.cachedStack(type), x + 8, y + 7);
+					if (type == ObjectiveItemType.MEDKIT && entry.maxCharges() > 0) {
+						float frac = Math.max(0.0f, Math.min(1.0f, entry.charges() / (float) entry.maxCharges()));
+						int barW = slotSize - 6;
+						int bx = x + 3;
+						int by = y + slotSize - 5;
+						g.fill(bx, by, bx + barW, by + 3, 0xCC1A1E26);
+						g.fill(bx, by, bx + Math.round(barW * frac), by + 3, 0xFF38C96B);
+
+						String cTxt = String.valueOf(entry.charges());
+						g.pose().pushPose();
+						g.pose().translate(x + slotSize - 2, y + 2, 200);
+						g.pose().scale(0.62f, 0.62f, 1.0f);
+						g.drawString(font, cTxt, -font.width(cTxt), 0, 0xFF9DF7B8, true);
+						g.pose().popPose();
+					}
 				}
 			}
 
@@ -455,6 +485,9 @@ public final class HospitalHudRenderer {
 			Component lbl = e.displayArg().isEmpty()
 					? Component.translatable(e.displayKey())
 					: Component.translatable(e.displayKey(), Component.translatable(e.displayArg()));
+			if (ObjectiveItemType.MEDKIT.getId().equals(e.itemTypeId()) && e.maxCharges() > 0) {
+				lbl = lbl.copy().append(" (" + e.charges() + "/" + e.maxCharges() + ")");
+			}
 			String dropKeyName = mc.options.keyDrop.getTranslatedKeyMessage().getString();
 			g.pose().pushPose();
 			g.pose().translate(w / 2.0f, y - 11, 0);
@@ -511,6 +544,36 @@ public final class HospitalHudRenderer {
 			}
 			if (prompt != null) {
 				drawPromptChip(g, font, w / 2, h - 80, prompt, 0xFFD9ECFF);
+				return;
+			}
+		} else if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult ehr
+				&& ehr.getEntity() instanceof net.minecraft.world.entity.player.Player target) {
+			String rmb = mc.options.keyUse.getTranslatedKeyMessage().getString();
+			if (ClientChairController.isOccupantAliveOnChair(target.getUUID())) {
+				drawPromptChip(g, font, w / 2, h - 80, Component.translatable("hospital.hud.prompt_chair_rescue", rmb), 0xFFFFEAC2);
+				return;
+			}
+		}
+
+		// Contextual Special Slot (Slot 1) usage prompt
+		if (mc.player != null && ClientGameState.getSelectedSlot() == 0) {
+			List<HospitalPayloads.InventorySlotNetEntry> slots = ClientGameState.getInventorySlots();
+			if (!slots.isEmpty() && slots.get(0).occupied()) {
+				HospitalPayloads.InventorySlotNetEntry e = slots.get(0);
+				ObjectiveItemType type = ObjectiveItemType.fromId(e.itemTypeId());
+				String rmb = mc.options.keyUse.getTranslatedKeyMessage().getString();
+				if (type == ObjectiveItemType.MEDKIT && e.charges() > 0) {
+					SurvivorHealthState hs = ClientHealthController.getInfo(mc.player.getUUID()).state;
+					if (hs == SurvivorHealthState.INJURED) {
+						drawPromptChip(g, font, w / 2, h - 80,
+								Component.translatable("hospital.hud.prompt_medkit_heal", rmb, e.charges(), e.maxCharges()),
+								0xFF9DF7B8);
+					}
+				} else if (type == ObjectiveItemType.PEBBLE && e.charges() > 0) {
+					drawPromptChip(g, font, w / 2, h - 80,
+							Component.translatable("hospital.hud.prompt_pebble_throw", rmb),
+							0xFFE0E6EE);
+				}
 			}
 		}
 	}

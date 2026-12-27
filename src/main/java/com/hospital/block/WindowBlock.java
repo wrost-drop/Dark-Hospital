@@ -157,10 +157,13 @@ public class WindowBlock extends HorizontalDirectionalBlock implements EntityBlo
 	}
 
 	private boolean canEditMimic(Player player) {
-		if (player.isCreative() || player.hasPermissions(2)) {
+		if (player.isCreative()) {
 			return true;
 		}
-		return HospitalMod.getMatchManager() != null && HospitalMod.getMatchManager().getState() == MatchState.LOBBY;
+		if (HospitalMod.getMatchManager() != null && HospitalMod.getMatchManager().getState() == MatchState.LOBBY) {
+			return true;
+		}
+		return false;
 	}
 
 	@Override

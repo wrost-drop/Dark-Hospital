@@ -119,6 +119,14 @@ public final class CombatManager {
 		PlayerAnimBroadcaster.broadcast(doctor, HospitalAnimClips.DOCTOR_ATTACK_LUNGE, lungeTicks + 2, false);
 	}
 
+	public static void reanchorHitLock(UUID doctorId, double newX, double newZ) {
+		DoctorCombatSession s = SESSIONS.get(doctorId);
+		if (s != null && s.state == DoctorAttackState.HIT_LOCK) {
+			s.lockX = newX;
+			s.lockZ = newZ;
+		}
+	}
+
 	public static void onDoctorStunned(UUID doctorId) {
 		DoctorCombatSession removed = SESSIONS.remove(doctorId);
 		ACTION_LOCKED_DOCTORS.remove(doctorId);
@@ -252,16 +260,13 @@ public final class CombatManager {
 				return false;
 			}
 			BlockState state = level.getBlockState(LOS_POS);
-			if (state.isAir() || state.getBlock() instanceof WindowBlock) {
+			if (state.isAir()
+					|| state.getBlock() instanceof WindowBlock
+					|| state.getBlock() instanceof PalletBlock) {
 				continue;
 			}
-			if (state.getBlock() instanceof PalletBlock) {
-				PalletState ps = state.getValue(PalletBlock.STATE);
-				if (ps == PalletState.DROPPED || ps == PalletState.BROKEN || ps == PalletState.UPRIGHT) {
-					continue;
-				}
-			}
-			if (state.isSolidRender(level, LOS_POS)) {
+			// Block hits through solid walls, closed doors (Locked/Elevator), Garage Gates, Sewer Barriers & glass partitions
+			if (state.isSolidRender(level, LOS_POS) || !state.getCollisionShape(level, LOS_POS).isEmpty()) {
 				return false;
 			}
 		}
@@ -275,10 +280,12 @@ public final class CombatManager {
 			DoctorCombatSession session,
 			HospitalConfig cfg
 	) {
-		// Cancel victim's active vault, healing, or rescue
+		// Cancel victim's active vault, healing, rescue, or objective holds
 		VaultManager.cancelVault(victim);
 		HealingManager.interruptForPlayer(server, victim.getUUID());
 		ElectricChairManager.cancelRescueForPlayer(server, victim.getUUID());
+		com.hospital.escape.helicopter.HelicopterManager.cancelInstallForPlayer(server, victim.getUUID());
+		com.hospital.escape.sewer.SewerManager.cancelHoldForPlayer(server, victim.getUUID());
 
 		int lockTicks = HospitalConfig.secondsToTicks(cfg.doctorHitLockSeconds);
 		session.state = DoctorAttackState.HIT_LOCK;
@@ -321,6 +328,8 @@ public final class CombatManager {
 		VaultManager.cancelVault(victim);
 		HealingManager.interruptForPlayer(server, victim.getUUID());
 		ElectricChairManager.cancelRescueForPlayer(server, victim.getUUID());
+		com.hospital.escape.helicopter.HelicopterManager.cancelInstallForPlayer(server, victim.getUUID());
+		com.hospital.escape.sewer.SewerManager.cancelHoldForPlayer(server, victim.getUUID());
 
 		PlayerMatchData victimData = HospitalMod.getMatchManager().getRoleManager().getData(victim.getUUID());
 		if (victimData.getHealthState() != SurvivorHealthState.HEALTHY) {

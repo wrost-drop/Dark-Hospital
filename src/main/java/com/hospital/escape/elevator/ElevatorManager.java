@@ -254,9 +254,8 @@ public final class ElevatorManager {
 				PlayerRole role = HospitalMod.getMatchManager().getRoleManager().getRole(p.getUUID());
 				if (role == PlayerRole.DOCTOR && p.getZ() < -18.35) {
 					// Hard server-side clamp backup so Doctor can never glitch/lunge past Garage gate
-					p.setPos(p.getX(), p.getY(), -18.30);
+					p.teleportTo(p.serverLevel(), p.getX(), p.getY(), -18.30, p.getYRot(), p.getXRot());
 					p.setDeltaMovement(Vec3.ZERO);
-					p.hurtMarked = true;
 				} else if (role == PlayerRole.SURVIVOR && p.getZ() <= -19.25) {
 					PlayerMatchData d = HospitalMod.getMatchManager().getRoleManager().getData(p.getUUID());
 					if (d.getHealthState() == SurvivorHealthState.HEALTHY || d.getHealthState() == SurvivorHealthState.INJURED) {
@@ -291,8 +290,12 @@ public final class ElevatorManager {
 			double dx = Math.max(0.35, Math.min(1.65, p.getX() - fromAnchor.getX()));
 			double dy = Math.max(0.0, Math.min(1.5, p.getY() - fromAnchor.getY()));
 			double dz = Math.max(0.35, Math.min(1.65, p.getZ() - fromAnchor.getZ()));
-			p.teleportTo(p.serverLevel(), toAnchor.getX() + dx, toAnchor.getY() + dy, toAnchor.getZ() + dz,
-					p.getYRot(), p.getXRot());
+			double destX = toAnchor.getX() + dx;
+			double destY = toAnchor.getY() + dy;
+			double destZ = toAnchor.getZ() + dz;
+			p.teleportTo(p.serverLevel(), destX, destY, destZ, p.getYRot(), p.getXRot());
+			com.hospital.combat.CombatManager.reanchorHitLock(p.getUUID(), destX, destZ);
+			com.hospital.pallet.PalletManager.reanchorDoctorLock(p.getUUID(), destX, destZ);
 			p.setDeltaMovement(Vec3.ZERO);
 			p.hurtMarked = true;
 		}

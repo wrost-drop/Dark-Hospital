@@ -23,6 +23,9 @@ public final class ModItems {
 	public static final Item CROWBAR = registerItem("crowbar", new Item(new Item.Properties().stacksTo(1)));
 	public static final Item WIRE_CUTTERS = registerItem("wire_cutters", new Item(new Item.Properties().stacksTo(1)));
 	public static final Item SCREWDRIVER = registerItem("screwdriver", new Item(new Item.Properties().stacksTo(1)));
+	// Special items (Slot 1)
+	public static final Item MEDKIT = registerItem("medkit", new Item(new Item.Properties().stacksTo(1)));
+	public static final Item PEBBLE = registerItem("pebble", new Item(new Item.Properties().stacksTo(1)));
 
 	private ModItems() {
 	}

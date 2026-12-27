@@ -1,21 +1,32 @@
 package com.hospital.client.objective;
 
+import com.hospital.block.ElectricChairBlock;
+import com.hospital.block.ElectricalPanelBlock;
+import com.hospital.block.ElevatorButtonBlock;
+import com.hospital.block.ElevatorReaderBlock;
 import com.hospital.block.HelicopterBlock;
 import com.hospital.block.HelicopterPartBlock;
+import com.hospital.block.LockedDoorBlock;
 import com.hospital.block.SewerBarrierBlock;
+import com.hospital.block.VentHatchBlock;
 import com.hospital.client.HospitalModClient;
+import com.hospital.client.chair.ClientChairController;
 import com.hospital.client.state.ClientGameState;
+import com.hospital.client.window.ClientVaultController;
 import com.hospital.core.MatchState;
 import com.hospital.core.PlayerRole;
 import com.hospital.core.SurvivorHealthState;
 import com.hospital.client.combat.ClientHealthController;
 import com.hospital.network.HospitalPayloads;
+import com.hospital.objective.ObjectiveItemType;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,6 +48,7 @@ public final class ClientObjectiveController {
 	private static String activeHoldKind = "";
 	private static BlockPos activeHoldPos = BlockPos.ZERO;
 	private static boolean doctorEjectHolding = false;
+	private static boolean specialUseHolding = false;
 
 	private ClientObjectiveController() {
 	}
@@ -64,13 +76,18 @@ public final class ClientObjectiveController {
 	}
 
 	public static void handleInterceptedSlotKey(int slotIndex) {
-		if (slotIndex < 0 || slotIndex >= 3) {
+		int totalSlots = 1 + Math.max(1, ClientGameState.getEscapeConfig().survivorMaxObjectiveItems);
+		if (slotIndex < 0 || slotIndex >= totalSlots) {
 			return;
 		}
 		if (HospitalModClient.getMatchState() != MatchState.ACTIVE || HospitalModClient.getPlayerRole() != PlayerRole.SURVIVOR) {
 			return;
 		}
 		if (ClientGameState.getSelectedSlot() != slotIndex) {
+			if (specialUseHolding && slotIndex != 0) {
+				specialUseHolding = false;
+				ClientPlayNetworking.send(new HospitalPayloads.SpecialItemUsePayload(false));
+			}
 			ClientPlayNetworking.send(new HospitalPayloads.SelectInventorySlotPayload(slotIndex));
 		}
 	}
@@ -168,6 +185,91 @@ public final class ClientObjectiveController {
 		} else if (!useDown) {
 			releaseHolds();
 		}
+
+		// 4. Special item use (Slot 1 / index 0): Medkit RMB hold self-heal, Pebble RMB throw
+		tickSpecialItemUse(mc, player, role, useDown, useJust);
+	}
+
+	private static void tickSpecialItemUse(Minecraft mc, LocalPlayer player, PlayerRole role, boolean useDown, boolean useJust) {
+		if (role != PlayerRole.SURVIVOR || ClientGameState.getSelectedSlot() != 0 || ClientVaultController.isLocalVaulting()) {
+			releaseSpecialUse();
+			return;
+		}
+		var slots = ClientGameState.getInventorySlots();
+		if (slots.isEmpty() || !slots.get(0).occupied()) {
+			releaseSpecialUse();
+			return;
+		}
+		HospitalPayloads.InventorySlotNetEntry special = slots.get(0);
+		ObjectiveItemType type = ObjectiveItemType.fromId(special.itemTypeId());
+		if (type == null || !type.isSpecial() || special.charges() <= 0) {
+			releaseSpecialUse();
+			return;
+		}
+		SurvivorHealthState selfHs = ClientHealthController.getInfo(player.getUUID()).state;
+		if (selfHs != SurvivorHealthState.HEALTHY && selfHs != SurvivorHealthState.INJURED) {
+			releaseSpecialUse();
+			return;
+		}
+		HospitalPayloads.HelicopterStatePayload heli = ClientGameState.getHelicopterState();
+		if (heli != null && heli.passengers().contains(player.getUUID())) {
+			releaseSpecialUse();
+			return;
+		}
+		if (isAimingAtInteractiveTarget(mc) || ClientChairController.isRescueActive() || !activeHoldKind.isEmpty()) {
+			releaseSpecialUse();
+			return;
+		}
+
+		if (type == ObjectiveItemType.MEDKIT) {
+			if (selfHs == SurvivorHealthState.INJURED && useDown) {
+				if (!specialUseHolding) {
+					specialUseHolding = true;
+					ClientPlayNetworking.send(new HospitalPayloads.SpecialItemUsePayload(true));
+				}
+			} else {
+				releaseSpecialUse();
+			}
+		} else if (type == ObjectiveItemType.PEBBLE) {
+			releaseSpecialUse();
+			if (useJust) {
+				ClientPlayNetworking.send(new HospitalPayloads.SpecialItemUsePayload(true));
+			}
+		}
+	}
+
+	private static boolean isAimingAtInteractiveTarget(Minecraft mc) {
+		if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK && mc.level != null) {
+			var block = mc.level.getBlockState(bhr.getBlockPos()).getBlock();
+			if (block instanceof ElectricChairBlock
+					|| block instanceof LockedDoorBlock
+					|| block instanceof ElectricalPanelBlock
+					|| block instanceof ElevatorReaderBlock
+					|| block instanceof ElevatorButtonBlock
+					|| block instanceof SewerBarrierBlock
+					|| block instanceof VentHatchBlock
+					|| block instanceof HelicopterBlock
+					|| block instanceof HelicopterPartBlock) {
+				return true;
+			}
+		} else if (mc.hitResult instanceof EntityHitResult ehr && ehr.getEntity() instanceof Player target) {
+			if (ClientChairController.isOccupantAliveOnChair(target.getUUID())) {
+				return true;
+			}
+			if (ClientHealthController.getInfo(target.getUUID()).state == SurvivorHealthState.INJURED) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static void releaseSpecialUse() {
+		if (specialUseHolding) {
+			specialUseHolding = false;
+			if (Minecraft.getInstance().getConnection() != null) {
+				ClientPlayNetworking.send(new HospitalPayloads.SpecialItemUsePayload(false));
+			}
+		}
 	}
 
 	public static boolean isDoctorHeliEjectable() {
@@ -180,8 +282,20 @@ public final class ClientObjectiveController {
 		Vec3 look = player.getViewVector(1.0f);
 		Vec3 end = eye.add(look.scale(maxReach));
 
+		// Block-occlusion distance ceiling so items behind locked doors / walls cannot be hovered or picked up
+		double blockLimitDistSq = maxReach * maxReach;
+		var blockClip = player.level().clip(new net.minecraft.world.level.ClipContext(
+				eye, end,
+				net.minecraft.world.level.ClipContext.Block.COLLIDER,
+				net.minecraft.world.level.ClipContext.Fluid.NONE,
+				player
+		));
+		if (blockClip.getType() == HitResult.Type.BLOCK) {
+			blockLimitDistSq = eye.distanceToSqr(blockClip.getLocation()) + 0.04;
+		}
+
 		HospitalPayloads.GroundItemNetEntry best = null;
-		double bestDistSq = maxReach * maxReach;
+		double bestDistSq = Math.min(maxReach * maxReach, blockLimitDistSq);
 		for (HospitalPayloads.GroundItemNetEntry item : ClientGameState.getGroundItems()) {
 			AABB box = new AABB(
 					item.x() - 0.38, item.y() - 0.12, item.z() - 0.38,
@@ -200,15 +314,23 @@ public final class ClientObjectiveController {
 	}
 
 	private static void releaseHolds() {
+		boolean connected = Minecraft.getInstance().getConnection() != null;
 		if (!activeHoldKind.isEmpty()) {
-			ClientPlayNetworking.send(new HospitalPayloads.ObjectiveHoldPayload(activeHoldKind, activeHoldPos, false));
+			String kind = activeHoldKind;
+			BlockPos pos = activeHoldPos;
 			activeHoldKind = "";
 			activeHoldPos = BlockPos.ZERO;
+			if (connected) {
+				ClientPlayNetworking.send(new HospitalPayloads.ObjectiveHoldPayload(kind, pos, false));
+			}
 		}
 		if (doctorEjectHolding) {
 			doctorEjectHolding = false;
-			ClientPlayNetworking.send(new HospitalPayloads.HelicopterEjectHoldPayload(false));
+			if (connected) {
+				ClientPlayNetworking.send(new HospitalPayloads.HelicopterEjectHoldPayload(false));
+			}
 		}
+		releaseSpecialUse();
 	}
 
 	public static void resetOnDisconnect() {
@@ -220,5 +342,6 @@ public final class ClientObjectiveController {
 		activeHoldKind = "";
 		activeHoldPos = BlockPos.ZERO;
 		doctorEjectHolding = false;
+		specialUseHolding = false;
 	}
 }

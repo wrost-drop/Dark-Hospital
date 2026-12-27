@@ -95,9 +95,11 @@ public class HospitalConfig {
 	public double dischargeCancelSlowSeconds = 0.5;
 	public double dischargePostFireSlowSeconds = 0.8;
 	public double dischargeCooldownSeconds = 6.0;
+	// Legacy fields retained for JSON/test compatibility; Discharge no longer splits healthy/injured or slows Survivors.
 	public double dischargeHealthyHitCooldownSeconds = 12.0;
 	public double dischargeInjuredSlowFraction = 0.30;
 	public double dischargeInjuredSlowSeconds = 2.0;
+	public double dischargeBlockInteractSeconds = 1.5;
 
 	public double wailingScreamChargeSeconds = 3.0;
 	public double wailingScreamChargeSlowFraction = 0.30;
@@ -136,6 +138,14 @@ public class HospitalConfig {
 	public double matchEndingDurationSeconds = 10.0;
 	public long escapeSeedOverride = 0L;
 
+	// Special Items (Medkit & Pebble — v0.6.2)
+	public int medkitMaxCharges = 16;
+	public double medkitSelfHealSpeedMultiplier = 0.75;
+	public int medkitSpawnCount = 3;
+	public int pebbleSpawnCount = 6;
+	public double pebbleStunSeconds = 1.0;
+	public double pebbleThrowSpeed = 1.35;
+
 	// Lobby & Doctor Red Stain (Phase 6)
 	public int lobbyMaxSurvivors = 4;
 	public boolean hasCustomLobbySpawn = false;
@@ -158,10 +168,6 @@ public class HospitalConfig {
 
 	public double getDoctorWalkSpeedMultiplier() {
 		return this.survivorWalkSpeedMultiplier * this.survivorSprintMultiplier * this.doctorSpeedMultiplierOverSprint;
-	}
-
-	public double getDoctorVaultSeconds() {
-		return this.doctorVaultSeconds;
 	}
 
 	public void sanitize() {
@@ -245,6 +251,7 @@ public class HospitalConfig {
 		this.dischargeHealthyHitCooldownSeconds = clamp(this.dischargeHealthyHitCooldownSeconds, 1.0, 60.0);
 		this.dischargeInjuredSlowFraction = clamp(this.dischargeInjuredSlowFraction, 0.05, 0.80);
 		this.dischargeInjuredSlowSeconds = clamp(this.dischargeInjuredSlowSeconds, 0.5, 10.0);
+		this.dischargeBlockInteractSeconds = clamp(this.dischargeBlockInteractSeconds, 0.2, 6.0);
 
 		this.wailingScreamChargeSeconds = clamp(this.wailingScreamChargeSeconds, 0.5, 10.0);
 		this.wailingScreamChargeSlowFraction = clamp(this.wailingScreamChargeSlowFraction, 0.0, 0.80);
@@ -273,6 +280,14 @@ public class HospitalConfig {
 		this.groundItemPickupReachBlocks = clamp(this.groundItemPickupReachBlocks, 1.5, 4.5);
 		this.groundItemGlowRadiusBlocks = clamp(this.groundItemGlowRadiusBlocks, 2.0, 32.0);
 		this.matchEndingDurationSeconds = clamp(this.matchEndingDurationSeconds, 2.0, 20.0);
+
+		// Special Items bounds
+		this.medkitMaxCharges = Math.max(1, Math.min(64, this.medkitMaxCharges));
+		this.medkitSelfHealSpeedMultiplier = clamp(this.medkitSelfHealSpeedMultiplier, 0.25, 2.0);
+		this.medkitSpawnCount = Math.max(0, Math.min(12, this.medkitSpawnCount));
+		this.pebbleSpawnCount = Math.max(0, Math.min(20, this.pebbleSpawnCount));
+		this.pebbleStunSeconds = clamp(this.pebbleStunSeconds, 0.25, 5.0);
+		this.pebbleThrowSpeed = clamp(this.pebbleThrowSpeed, 0.4, 3.0);
 
 		// Phase 6 Lobby & Red Stain bounds
 		this.lobbyMaxSurvivors = Math.max(2, Math.min(6, this.lobbyMaxSurvivors));
@@ -429,7 +444,8 @@ public class HospitalConfig {
 				this.redStainLengthBlocks,
 				this.redStainWidthBlocks,
 				this.redStainOpacity,
-				this.redStainVisibleToDoctor
+				this.redStainVisibleToDoctor,
+				this.dischargeBlockInteractSeconds
 		);
 	}
 
@@ -467,6 +483,7 @@ public class HospitalConfig {
 		this.redStainWidthBlocks = s.redStainWidthBlocks();
 		this.redStainOpacity = s.redStainOpacity();
 		this.redStainVisibleToDoctor = s.redStainVisibleToDoctor();
+		this.dischargeBlockInteractSeconds = s.dischargeBlockInteractSeconds();
 		sanitize();
 	}
 
@@ -483,6 +500,7 @@ public class HospitalConfig {
 				case "discharge_healthy_cd_seconds" -> this.dischargeHealthyHitCooldownSeconds = Double.parseDouble(rawValue);
 				case "discharge_injured_slow" -> this.dischargeInjuredSlowFraction = Double.parseDouble(rawValue);
 				case "discharge_injured_slow_seconds" -> this.dischargeInjuredSlowSeconds = Double.parseDouble(rawValue);
+				case "discharge_block_interact_seconds" -> this.dischargeBlockInteractSeconds = Double.parseDouble(rawValue);
 				case "scream_charge_seconds" -> this.wailingScreamChargeSeconds = Double.parseDouble(rawValue);
 				case "scream_charge_slow" -> this.wailingScreamChargeSlowFraction = Double.parseDouble(rawValue);
 				case "scream_cooldown_seconds" -> this.wailingScreamCooldownSeconds = Double.parseDouble(rawValue);
@@ -683,11 +701,7 @@ public class HospitalConfig {
 		}
 		config.sanitize();
 		config.sourcePath = path;
-		if (migrated || !Files.exists(path)) {
-			config.save(path);
-		} else {
-			config.save(path);
-		}
+		config.save(path);
 		return config;
 	}
 
@@ -792,6 +806,12 @@ public class HospitalConfig {
 				case "match_ending_seconds" -> this.matchEndingDurationSeconds = Double.parseDouble(rawValue);
 				case "escape_seed_override" -> this.escapeSeedOverride = Long.parseLong(rawValue);
 				case "lobby_max_survivors" -> this.lobbyMaxSurvivors = Integer.parseInt(rawValue);
+				case "medkit_max_charges" -> this.medkitMaxCharges = Integer.parseInt(rawValue);
+				case "medkit_self_heal_speed" -> this.medkitSelfHealSpeedMultiplier = Double.parseDouble(rawValue);
+				case "medkit_spawn_count" -> this.medkitSpawnCount = Integer.parseInt(rawValue);
+				case "pebble_spawn_count" -> this.pebbleSpawnCount = Integer.parseInt(rawValue);
+				case "pebble_stun_seconds" -> this.pebbleStunSeconds = Double.parseDouble(rawValue);
+				case "pebble_throw_speed" -> this.pebbleThrowSpeed = Double.parseDouble(rawValue);
 				default -> {
 					return false;
 				}
@@ -939,7 +959,8 @@ public class HospitalConfig {
 			double redStainLengthBlocks,
 			double redStainWidthBlocks,
 			double redStainOpacity,
-			boolean redStainVisibleToDoctor
+			boolean redStainVisibleToDoctor,
+			double dischargeBlockInteractSeconds
 	) {
 		public static DoctorSettings defaults() {
 			return new HospitalConfig().snapshotDoctorSettings();

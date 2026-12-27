@@ -57,6 +57,7 @@ public final class ElectricChairManager {
 	private static final Map<BlockPos, ChairRecord> CHAIRS = new HashMap<>();
 	private static final Map<UUID, RescueSession> RESCUE_BY_RESCUER = new HashMap<>();
 	private static int nextCheckId = 1;
+	private static int serverTickCounter = 0;
 
 	private ElectricChairManager() {
 	}
@@ -101,14 +102,20 @@ public final class ElectricChairManager {
 		final double startZ;
 		final int totalTicks;
 		int progressTicks = 0;
+		int lastHeartbeatTick;
 
-		RescueSession(UUID rescuerId, BlockPos chairPos, double sx, double sz, int totalTicks) {
+		RescueSession(UUID rescuerId, BlockPos chairPos, double sx, double sz, int totalTicks, int startTick) {
 			this.rescuerId = rescuerId;
 			this.chairPos = chairPos.immutable();
 			this.startX = sx;
 			this.startZ = sz;
 			this.totalTicks = Math.max(1, totalTicks);
+			this.lastHeartbeatTick = startTick;
 		}
+	}
+
+	public static boolean isRescuing(UUID playerId) {
+		return playerId != null && RESCUE_BY_RESCUER.containsKey(playerId);
 	}
 
 	public static void registerChair(ServerLevel level, BlockPos basePos) {
@@ -152,12 +159,14 @@ public final class ElectricChairManager {
 		if (chosenPos == null) {
 			// Edge case: zero free chairs anywhere on the map -> instant death without soft-locking
 			HospitalMod.LOGGER.warn("No free Electric Chair available for {}; applying death directly.", victim.getScoreboardName());
+			com.hospital.objective.SurvivorInventoryManager.dropAllAtPlayer(server, victim);
 			ServerPlayNetworking.send(victim, new HospitalPayloads.EyeTransitionPayload(6, 10, 12, "TO_SPECTATOR"));
 			victim.setGameMode(GameType.SPECTATOR);
 			data.setHealthState(SurvivorHealthState.DEAD);
 			data.setStageTimerTicks(0);
 			PlayerAnimBroadcaster.clear(victim);
 			CombatManager.syncHealthState(server, victim);
+			HospitalMod.getMatchManager().checkAutoEndMatch(server);
 			return;
 		}
 
@@ -198,10 +207,6 @@ public final class ElectricChairManager {
 		if (rescuer == null || clickedPos == null) {
 			return;
 		}
-		if (holding && (HospitalMod.getMatchManager().getState() != MatchState.ACTIVE
-				|| rescuer.isSpectator() || !rescuer.isAlive())) {
-			return;
-		}
 		UUID id = rescuer.getUUID();
 		MinecraftServer server = rescuer.getServer();
 		if (server == null) {
@@ -211,47 +216,69 @@ public final class ElectricChairManager {
 			cancelRescueForPlayer(server, id);
 			return;
 		}
-		if (RESCUE_BY_RESCUER.containsKey(id)) {
-			return;
-		}
-		PlayerRole role = HospitalMod.getMatchManager().getRoleManager().getRole(id);
-		if (role != PlayerRole.SURVIVOR) {
-			return;
-		}
-		PlayerMatchData rData = HospitalMod.getMatchManager().getRoleManager().getData(id);
-		if (rData.getHealthState() != SurvivorHealthState.HEALTHY && rData.getHealthState() != SurvivorHealthState.INJURED) {
-			return;
-		}
-		if (VaultManager.isVaulting(id) || rData.isInVent()) {
+		int totalTicks = HospitalConfig.secondsToTicks(HospitalMod.getConfig().chairRescueSeconds);
+		if (HospitalMod.getMatchManager().getState() != MatchState.ACTIVE
+				|| rescuer.isSpectator() || !rescuer.isAlive()) {
+			ServerPlayNetworking.send(rescuer, new HospitalPayloads.ChairRescueProgressPayload(clickedPos, false, 0, totalTicks));
 			return;
 		}
 
 		ServerLevel level = rescuer.serverLevel();
 		if (!level.isLoaded(clickedPos)) {
+			ServerPlayNetworking.send(rescuer, new HospitalPayloads.ChairRescueProgressPayload(clickedPos, false, 0, totalTicks));
 			return;
 		}
 		BlockState state = level.getBlockState(clickedPos);
 		if (!(state.getBlock() instanceof ElectricChairBlock)) {
+			ServerPlayNetworking.send(rescuer, new HospitalPayloads.ChairRescueProgressPayload(clickedPos, false, 0, totalTicks));
 			return;
 		}
 		BlockPos basePos = ElectricChairBlock.getBasePos(clickedPos, state);
+
+		// Keep-alive heartbeat for an existing rescue session on the same chair
+		RescueSession existing = RESCUE_BY_RESCUER.get(id);
+		if (existing != null) {
+			if (existing.chairPos.equals(basePos)) {
+				existing.lastHeartbeatTick = serverTickCounter;
+				return;
+			}
+			cancelRescueForPlayer(server, id);
+		}
+
+		PlayerRole role = HospitalMod.getMatchManager().getRoleManager().getRole(id);
+		if (role != PlayerRole.SURVIVOR) {
+			ServerPlayNetworking.send(rescuer, new HospitalPayloads.ChairRescueProgressPayload(basePos, false, 0, totalTicks));
+			return;
+		}
+		PlayerMatchData rData = HospitalMod.getMatchManager().getRoleManager().getData(id);
+		if (rData.getHealthState() != SurvivorHealthState.HEALTHY && rData.getHealthState() != SurvivorHealthState.INJURED) {
+			ServerPlayNetworking.send(rescuer, new HospitalPayloads.ChairRescueProgressPayload(basePos, false, 0, totalTicks));
+			return;
+		}
+		if (VaultManager.isVaulting(id) || rData.isInVent()) {
+			ServerPlayNetworking.send(rescuer, new HospitalPayloads.ChairRescueProgressPayload(basePos, false, 0, totalTicks));
+			return;
+		}
+
 		ChairRecord chair = CHAIRS.get(basePos);
 		if (chair == null || chair.occupancy != ChairOccupancy.OCCUPIED_ALIVE || chair.executionTicks > 0 || chair.teleportDelayTicks > 0) {
+			ServerPlayNetworking.send(rescuer, new HospitalPayloads.ChairRescueProgressPayload(basePos, false, 0, totalTicks));
 			return;
 		}
 		if (chair.occupantId == null || chair.occupantId.equals(id)) {
+			ServerPlayNetworking.send(rescuer, new HospitalPayloads.ChairRescueProgressPayload(basePos, false, 0, totalTicks));
 			return;
 		}
 		double dx = (basePos.getX() + 0.5) - rescuer.getX();
 		double dz = (basePos.getZ() + 0.5) - rescuer.getZ();
 		double reach = HospitalMod.getConfig().chairRescueReachBlocks;
 		if (dx * dx + dz * dz > reach * reach) {
+			ServerPlayNetworking.send(rescuer, new HospitalPayloads.ChairRescueProgressPayload(basePos, false, 0, totalTicks));
 			return;
 		}
 
 		HealingManager.interruptForPlayer(server, id);
-		int totalTicks = HospitalConfig.secondsToTicks(HospitalMod.getConfig().chairRescueSeconds);
-		RESCUE_BY_RESCUER.put(id, new RescueSession(id, basePos, rescuer.getX(), rescuer.getZ(), totalTicks));
+		RESCUE_BY_RESCUER.put(id, new RescueSession(id, basePos, rescuer.getX(), rescuer.getZ(), totalTicks, serverTickCounter));
 		sendRescueProgress(server, chair, rescuer, 0, totalTicks, true);
 		PlayerAnimBroadcaster.broadcast(rescuer, HospitalAnimClips.SURVIVOR_CHAIR_RESCUE_GIVE, totalTicks, false);
 	}
@@ -279,6 +306,7 @@ public final class ElectricChairManager {
 	}
 
 	public static void tick(MinecraftServer server) {
+		serverTickCounter++;
 		HospitalConfig cfg = HospitalMod.getConfig();
 
 		// 1. Tick chairs
@@ -289,7 +317,15 @@ public final class ElectricChairManager {
 			if (chair.occupancy == ChairOccupancy.OCCUPIED_ALIVE) {
 				ServerPlayer victim = chair.occupantId == null ? null : server.getPlayerList().getPlayer(chair.occupantId);
 				if (victim == null || !victim.isAlive()) {
+					if (chair.occupantId != null) {
+						PlayerMatchData missingData = HospitalMod.getMatchManager().getRoleManager().getData(chair.occupantId);
+						missingData.setHealthState(SurvivorHealthState.DEAD);
+						missingData.setSeatedChairPos(null);
+						missingData.setPendingChairPos(null);
+						missingData.setStageTimerTicks(0);
+					}
 					startCorpsePhase(server, chair, cfg);
+					HospitalMod.getMatchManager().checkAutoEndMatch(server);
 					continue;
 				}
 				PlayerMatchData vData = HospitalMod.getMatchManager().getRoleManager().getData(victim.getUUID());
@@ -397,14 +433,16 @@ public final class ElectricChairManager {
 			checkAllCapturedAutoExecution(server, cfg);
 		}
 
-		// 2. Tick active 1.0s RMB-hold rescues
+		// 2. Tick active 1.0s RMB-hold rescues (with heartbeat safety check & continuous reach check)
 		if (!RESCUE_BY_RESCUER.isEmpty()) {
+			double maxReach = cfg.chairRescueReachBlocks + 0.35;
+			double maxReachSq = maxReach * maxReach;
 			Iterator<Map.Entry<UUID, RescueSession>> it = RESCUE_BY_RESCUER.entrySet().iterator();
 			while (it.hasNext()) {
 				RescueSession rs = it.next().getValue();
 				ServerPlayer rescuer = server.getPlayerList().getPlayer(rs.rescuerId);
 				ChairRecord chair = CHAIRS.get(rs.chairPos);
-				if (rescuer == null || !rescuer.isAlive() || chair == null
+				if (rescuer == null || !rescuer.isAlive() || rescuer.isSpectator() || chair == null
 						|| chair.occupancy != ChairOccupancy.OCCUPIED_ALIVE || chair.executionTicks > 0) {
 					it.remove();
 					if (rescuer != null && chair != null) {
@@ -413,9 +451,18 @@ public final class ElectricChairManager {
 					}
 					continue;
 				}
-				double dx = rescuer.getX() - rs.startX;
-				double dz = rescuer.getZ() - rs.startZ;
-				if (dx * dx + dz * dz > 0.08 * 0.08) {
+				PlayerMatchData rData = HospitalMod.getMatchManager().getRoleManager().getData(rs.rescuerId);
+				double moveDx = rescuer.getX() - rs.startX;
+				double moveDz = rescuer.getZ() - rs.startZ;
+				double chairDx = (rs.chairPos.getX() + 0.5) - rescuer.getX();
+				double chairDz = (rs.chairPos.getZ() + 0.5) - rescuer.getZ();
+				boolean heartbeatExpired = (serverTickCounter - rs.lastHeartbeatTick) > 10;
+				boolean movedTooFar = (moveDx * moveDx + moveDz * moveDz) > (0.12 * 0.12);
+				boolean outOfReach = (chairDx * chairDx + chairDz * chairDz) > maxReachSq;
+				boolean stateInvalid = VaultManager.isVaulting(rs.rescuerId)
+						|| rData.isInVent()
+						|| (rData.getHealthState() != SurvivorHealthState.HEALTHY && rData.getHealthState() != SurvivorHealthState.INJURED);
+				if (heartbeatExpired || movedTooFar || outOfReach || stateInvalid) {
 					it.remove();
 					sendRescueProgress(server, chair, rescuer, 0, rs.totalTicks, false);
 					PlayerAnimBroadcaster.clear(rescuer);
@@ -651,6 +698,9 @@ public final class ElectricChairManager {
 		sendRescueProgress(server, chair, rescuer, 0, totalTicks, false);
 		PlayerAnimBroadcaster.clear(rescuer);
 
+		if (chair.checkActive && victim != null) {
+			ServerPlayNetworking.send(victim, new HospitalPayloads.SkillCheckResultPayload(chair.activeCheckId, true, 0));
+		}
 		chair.occupancy = ChairOccupancy.FREE;
 		chair.occupantId = null;
 		chair.stage = 0;

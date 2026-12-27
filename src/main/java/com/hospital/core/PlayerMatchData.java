@@ -10,8 +10,8 @@ public class PlayerMatchData {
 	private int invulnerabilityTicks = 0;
 	private int speedModifierTicks = 0;
 	private int postHitBoostTicks = 0;
-	private int dischargeSlowTicks = 0;
-	private int healProgressTicks = 0;
+	private int dischargeBlockTicks = 0;
+	private int healProgressQuarterTicks = 0;
 	private int bloodEmitCooldownTicks = 0;
 	private int groanCooldownTicks = 80;
 	private BlockPos seatedChairPos = null;
@@ -77,20 +77,36 @@ public class PlayerMatchData {
 		this.postHitBoostTicks = Math.max(0, postHitBoostTicks);
 	}
 
+	public int getDischargeBlockTicks() {
+		return this.dischargeBlockTicks;
+	}
+
+	public void setDischargeBlockTicks(int dischargeBlockTicks) {
+		this.dischargeBlockTicks = Math.max(0, dischargeBlockTicks);
+	}
+
 	public int getDischargeSlowTicks() {
-		return this.dischargeSlowTicks;
+		return this.dischargeBlockTicks;
 	}
 
 	public void setDischargeSlowTicks(int dischargeSlowTicks) {
-		this.dischargeSlowTicks = Math.max(0, dischargeSlowTicks);
+		this.dischargeBlockTicks = Math.max(0, dischargeSlowTicks);
 	}
 
 	public int getHealProgressTicks() {
-		return this.healProgressTicks;
+		return this.healProgressQuarterTicks / 4;
 	}
 
 	public void setHealProgressTicks(int healProgressTicks) {
-		this.healProgressTicks = Math.max(0, healProgressTicks);
+		this.healProgressQuarterTicks = Math.max(0, healProgressTicks) * 4;
+	}
+
+	public int getHealProgressQuarterTicks() {
+		return this.healProgressQuarterTicks;
+	}
+
+	public void setHealProgressQuarterTicks(int healProgressQuarterTicks) {
+		this.healProgressQuarterTicks = Math.max(0, healProgressQuarterTicks);
 	}
 
 	public int getBloodEmitCooldownTicks() {
@@ -167,8 +183,8 @@ public class PlayerMatchData {
 		if (this.postHitBoostTicks > 0) {
 			this.postHitBoostTicks--;
 		}
-		if (this.dischargeSlowTicks > 0) {
-			this.dischargeSlowTicks--;
+		if (this.dischargeBlockTicks > 0) {
+			this.dischargeBlockTicks--;
 		}
 	}
 
@@ -179,8 +195,8 @@ public class PlayerMatchData {
 		this.invulnerabilityTicks = 0;
 		this.speedModifierTicks = 0;
 		this.postHitBoostTicks = 0;
-		this.dischargeSlowTicks = 0;
-		this.healProgressTicks = 0;
+		this.dischargeBlockTicks = 0;
+		this.healProgressQuarterTicks = 0;
 		this.bloodEmitCooldownTicks = 0;
 		this.groanCooldownTicks = 80;
 		this.seatedChairPos = null;

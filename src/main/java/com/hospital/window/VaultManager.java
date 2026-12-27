@@ -197,12 +197,15 @@ public final class VaultManager {
 		}
 		UUID playerId = player.getUUID();
 		if (ACTIVE_SESSIONS.containsKey(playerId)
+				|| com.hospital.pallet.PalletManager.isDoctorLocked(playerId)
 				|| CombatManager.isDoctorActionLocked(playerId)
 				|| DoctorAbilityManager.isDoctorActionBlocked(playerId)) {
 			return;
 		}
 		PlayerMatchData pData = HospitalMod.getMatchManager().getRoleManager().getData(playerId);
-		if (pData.getHealthState() == SurvivorHealthState.ON_CHAIR || pData.getHealthState() == SurvivorHealthState.DEAD) {
+		if (pData.getHealthState() == SurvivorHealthState.ON_CHAIR
+				|| pData.getHealthState() == SurvivorHealthState.DEAD
+				|| pData.isInVent()) {
 			return;
 		}
 		MatchState matchState = HospitalMod.getMatchManager().getState();
@@ -221,6 +224,13 @@ public final class VaultManager {
 		// In LOBBY practice mode every player vaults as Survivor with zero lock/noise/camera side effects
 		PlayerRole effectiveRole = (!practiceMode && role == PlayerRole.DOCTOR) ? PlayerRole.DOCTOR : PlayerRole.SURVIVOR;
 		boolean isDoctor = effectiveRole == PlayerRole.DOCTOR;
+
+		// Discharge shock lockout: blocks Survivor window vaults for 1.5s
+		if (!practiceMode && !isDoctor && pData.getDischargeBlockTicks() > 0) {
+			String secs = String.format(java.util.Locale.ROOT, "%.1f", pData.getDischargeBlockTicks() / 20.0);
+			NotificationService.sendPrompt(player, "hospital.discharge.blocked_interact", secs);
+			return;
+		}
 
 		ServerLevel level = player.serverLevel();
 		BlockPos clickedPos = payload.windowPos();

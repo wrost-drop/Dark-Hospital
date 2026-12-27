@@ -120,6 +120,8 @@ public final class ModItemGroups {
 						output.accept(ModItems.CROWBAR);
 						output.accept(ModItems.WIRE_CUTTERS);
 						output.accept(ModItems.SCREWDRIVER);
+						output.accept(ModItems.MEDKIT);
+						output.accept(ModItems.PEBBLE);
 					})
 					.build()
 	);

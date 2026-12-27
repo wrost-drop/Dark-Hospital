@@ -48,18 +48,48 @@ public final class SpawnGraphGenerator {
 	private SpawnGraphGenerator() {
 	}
 
+	public static final int DEFAULT_MEDKIT_SPAWN_COUNT = 3;
+	public static final int DEFAULT_MEDKIT_MAX_CHARGES = 16;
+	public static final int DEFAULT_PEBBLE_SPAWN_COUNT = 6;
+
 	public static SpawnPlan generate(
 			long baseSeed,
 			RoomCatalog catalog,
 			int fuelRequired,
 			double rareTier1DirectDropChance
 	) {
+		return generate(
+				baseSeed,
+				catalog,
+				fuelRequired,
+				rareTier1DirectDropChance,
+				DEFAULT_MEDKIT_SPAWN_COUNT,
+				DEFAULT_MEDKIT_MAX_CHARGES,
+				DEFAULT_PEBBLE_SPAWN_COUNT
+		);
+	}
+
+	public static SpawnPlan generate(
+			long baseSeed,
+			RoomCatalog catalog,
+			int fuelRequired,
+			double rareTier1DirectDropChance,
+			int medkitSpawnCount,
+			int medkitMaxCharges,
+			int pebbleSpawnCount
+	) {
 		int safeFuel = Math.max(1, fuelRequired);
 		double safeRare = Math.max(0.0, Math.min(0.5, rareTier1DirectDropChance));
+		int safeMedkits = Math.max(0, medkitSpawnCount);
+		int safeMedkitCharges = Math.max(1, medkitMaxCharges);
+		int safePebbles = Math.max(0, pebbleSpawnCount);
 
 		for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
 			long attemptSeed = baseSeed + attempt * 0x9E3779B97F4A7C15L;
-			SpawnPlan candidate = generateSingleAttempt(baseSeed, attemptSeed, catalog, safeFuel, safeRare);
+			SpawnPlan candidate = generateSingleAttempt(
+					baseSeed, attemptSeed, catalog, safeFuel, safeRare,
+					safeMedkits, safeMedkitCharges, safePebbles
+			);
 			SpawnGraphVerifier.Result vr = SpawnGraphVerifier.verify(candidate, catalog, safeFuel);
 			if (vr.valid()) {
 				return candidate;
@@ -74,7 +104,10 @@ public final class SpawnGraphGenerator {
 			long rngSeed,
 			RoomCatalog catalog,
 			int fuelRequired,
-			double rareTier1Chance
+			double rareTier1Chance,
+			int medkitSpawnCount,
+			int medkitMaxCharges,
+			int pebbleSpawnCount
 	) {
 		Random rng = new Random(rngSeed);
 		List<PlannedItem> placed = new ArrayList<>();
@@ -214,6 +247,43 @@ public final class SpawnGraphGenerator {
 					cs.id(), cs.zone(), cs.pos(), false
 			));
 			fuelPlaced++;
+		}
+
+		// 5. Place Medkits strictly on unused B1 + Roof orange fuel_anywhere markers (NEVER Sewer!)
+		int medkitsPlaced = 0;
+		for (CorridorSpawn cs : allCorridors) {
+			if (medkitsPlaced >= medkitSpawnCount) {
+				break;
+			}
+			if (usedCorridorIds.contains(cs.id())) {
+				continue;
+			}
+			if (cs.openAtStart() || (cs.zone() != Zone.B1 && cs.zone() != Zone.ROOF)) {
+				continue;
+			}
+			usedCorridorIds.add(cs.id());
+			placed.add(new PlannedItem(
+					ObjectiveItemInstance.createWithCharges(ObjectiveItemType.MEDKIT, medkitMaxCharges, medkitMaxCharges),
+					cs.id(), cs.zone(), cs.pos(), false
+			));
+			medkitsPlaced++;
+		}
+
+		// 6. Place Pebbles strictly on unused green open_corridor F1/F2 markers
+		int pebblesPlaced = 0;
+		for (CorridorSpawn cs : openCorridors) {
+			if (pebblesPlaced >= pebbleSpawnCount) {
+				break;
+			}
+			if (usedCorridorIds.contains(cs.id())) {
+				continue;
+			}
+			usedCorridorIds.add(cs.id());
+			placed.add(new PlannedItem(
+					ObjectiveItemInstance.createWithCharges(ObjectiveItemType.PEBBLE, 1, 1),
+					cs.id(), cs.zone(), cs.pos(), false
+			));
+			pebblesPlaced++;
 		}
 
 		return new SpawnPlan(reportedSeed, placed, lockedGroups, rareDirectCount);

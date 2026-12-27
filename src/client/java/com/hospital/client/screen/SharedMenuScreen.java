@@ -96,34 +96,48 @@ public class SharedMenuScreen extends Screen {
 
 	private void renderSurvivorLeftPanel(GuiGraphics g, int panelW, int mouseX, int mouseY) {
 		List<HospitalPayloads.InventorySlotNetEntry> slots = ClientGameState.getInventorySlots();
-		int maxSlots = Math.max(3, ClientGameState.getEscapeConfig().survivorMaxObjectiveItems);
-		int count = Math.max(maxSlots, slots.size());
+		int maxStd = Math.max(1, ClientGameState.getEscapeConfig().survivorMaxObjectiveItems);
+		int count = Math.max(1 + maxStd, slots.size());
 		int slotSize = 40;
-		int gap = 10;
-		int totalW = count * slotSize + (count - 1) * gap;
+		int gap = 8;
+		int specialDividerGap = 14;
+		int totalW = count * slotSize + Math.max(0, count - 2) * gap + (count > 1 ? specialDividerGap : 0);
 		int startX = (panelW - totalW) / 2;
 		int slotY = 58;
 
 		this.hoveredSlot = -1;
 		for (int i = 0; i < count; i++) {
-			int x = startX + i * (slotSize + gap);
+			int x = (i == 0)
+					? startX
+					: startX + slotSize + specialDividerGap + (i - 1) * (slotSize + gap);
 			boolean hover = mouseX >= x && mouseX <= x + slotSize && mouseY >= slotY && mouseY <= slotY + slotSize;
 			if (hover) {
 				this.hoveredSlot = i;
 			}
 			boolean sel = (i == ClientGameState.getSelectedSlot());
-			int border = hover ? 0xFF7AD7F0 : (sel ? 0xFFF4E4BA : 0xFF3E4856);
+			boolean isSpecial = (i == 0);
+			int border = hover ? 0xFF7AD7F0 : (sel ? 0xFFF4E4BA : (isSpecial ? 0xFF8C4646 : 0xFF3E4856));
 			g.fill(x - 2, slotY - 2, x + slotSize + 2, slotY + slotSize + 2, border);
-			g.fill(x, slotY, x + slotSize, slotY + slotSize, hover ? 0xEE222B38 : 0xDD11161E);
+			g.fill(x, slotY, x + slotSize, slotY + slotSize, hover ? 0xEE222B38 : (isSpecial ? 0xDD1A1115 : 0xDD11161E));
+
+			if (i == 0 && count > 1) {
+				int divX = x + slotSize + specialDividerGap / 2;
+				g.fill(divX, slotY + 4, divX + 1, slotY + slotSize - 4, 0x88586578);
+			}
 
 			if (i < slots.size() && slots.get(i).occupied()) {
-				ObjectiveItemType type = ObjectiveItemType.fromId(slots.get(i).itemTypeId());
+				HospitalPayloads.InventorySlotNetEntry entry = slots.get(i);
+				ObjectiveItemType type = ObjectiveItemType.fromId(entry.itemTypeId());
 				if (type != null) {
 					g.pose().pushPose();
 					g.pose().translate(x + 4, slotY + 4, 0);
 					g.pose().scale(2.0f, 2.0f, 1.0f);
 					g.renderItem(GroundItemRenderer.cachedStack(type), 0, 0);
 					g.pose().popPose();
+					if (type == ObjectiveItemType.MEDKIT && entry.maxCharges() > 0) {
+						String cTxt = String.valueOf(entry.charges());
+						g.drawString(this.font, cTxt, x + slotSize - this.font.width(cTxt) - 2, slotY + slotSize - 10, 0xFF9DF7B8, true);
+					}
 				}
 			}
 			g.drawString(this.font, String.valueOf(i + 1), x + 3, slotY + 3, 0xFF9AA8BC, true);
@@ -160,7 +174,18 @@ public class SharedMenuScreen extends Screen {
 				boolean consumable = isConsumable(type);
 				Component useLbl = Component.translatable(consumable ? "hospital.item.meta.consumed" : "hospital.item.meta.reusable");
 				g.drawString(this.font, useLbl, cardX + 10, ty, consumable ? 0xFFFFB4B4 : 0xFF8EF5A8, false);
-				ty += 16;
+				ty += 14;
+
+				if (type == ObjectiveItemType.MEDKIT && entry.maxCharges() > 0) {
+					Component chargesLbl = Component.translatable("hospital.item.meta.charges", entry.charges(), entry.maxCharges());
+					g.drawString(this.font, chargesLbl, cardX + 10, ty, 0xFF9DF7B8, false);
+					ty += 14;
+				} else if (type == ObjectiveItemType.PEBBLE) {
+					Component singleLbl = Component.translatable("hospital.item.meta.single_use");
+					g.drawString(this.font, singleLbl, cardX + 10, ty, 0xFFFFD166, false);
+					ty += 14;
+				}
+				ty += 2;
 
 				Component desc = Component.translatable("hospital.item.desc." + id);
 				for (var line : this.font.split(desc, cardW - 20)) {
@@ -176,7 +201,7 @@ public class SharedMenuScreen extends Screen {
 
 	private void renderDoctorLeftPanel(GuiGraphics g, int panelW) {
 		HospitalConfig dCfg = ClientGameState.getDoctorConfig();
-		HospitalConfig wCfg = ClientVaultController.getClientConfig();
+		HospitalConfig cCfg = com.hospital.client.camera.ClientCameraController.getClientConfig();
 		Minecraft mc = Minecraft.getInstance();
 		String screamKey = ClientDoctorAbilityController.getScreamKeyDisplayName(mc);
 
@@ -187,13 +212,14 @@ public class SharedMenuScreen extends Screen {
 		y = drawDoctorCard(g, cardX, y, cardW, 0xFFE63946,
 				Component.translatable("hospital.menu.doc.scalpel_title"),
 				Component.translatable("hospital.menu.doc.scalpel_desc",
-						String.format(Locale.ROOT, "%.1f", wCfg.lungeDistanceBlocks),
-						String.format(Locale.ROOT, "%.1f", wCfg.doctorHitLockSeconds)));
+						String.format(Locale.ROOT, "%.1f", cCfg.lungeDistanceBlocks),
+						String.format(Locale.ROOT, "%.1f", cCfg.doctorHitLockSeconds)));
 		y = drawDoctorCard(g, cardX, y, cardW, 0xFF2FA8D8,
 				Component.translatable("hospital.menu.doc.discharge_title"),
 				Component.translatable("hospital.menu.doc.discharge_desc",
 						String.format(Locale.ROOT, "%.1f", dCfg.dischargeChargeSeconds),
 						String.format(Locale.ROOT, "%.1f", dCfg.dischargeRangeBlocks),
+						String.format(Locale.ROOT, "%.1f", dCfg.dischargeBlockInteractSeconds),
 						String.format(Locale.ROOT, "%.1f", dCfg.dischargeCooldownSeconds)));
 		y = drawDoctorCard(g, cardX, y, cardW, 0xFFC038D8,
 				Component.translatable("hospital.menu.doc.scream_title", screamKey),
@@ -226,9 +252,9 @@ public class SharedMenuScreen extends Screen {
 
 	public static boolean isConsumable(ObjectiveItemType type) {
 		return switch (type) {
-			case KEY_BASEMENT, KEY_ROOF, KEY_ROOM -> ClientGameState.getEscapeConfig().consumeKeysOnUnlock;
-			case KEYCARD_ELEVATOR_WEST, KEYCARD_ELEVATOR_EAST, FUSE, CIRCUIT_BOARD,
-				 ROTOR_BLADE, WINDSHIELD, DIESEL_FUEL -> true;
+			case KEY_BASEMENT, KEY_ROOF, KEY_ROOM, KEYCARD_ELEVATOR_WEST, KEYCARD_ELEVATOR_EAST ->
+					ClientGameState.getEscapeConfig().consumeKeysOnUnlock;
+			case FUSE, CIRCUIT_BOARD, ROTOR_BLADE, WINDSHIELD, DIESEL_FUEL, MEDKIT, PEBBLE -> true;
 			case CROWBAR, WIRE_CUTTERS, SCREWDRIVER -> false;
 		};
 	}

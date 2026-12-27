@@ -146,6 +146,7 @@ public class GuideScreen extends Screen {
 
 	private List<Component> buildTabLines(int tab) {
 		HospitalConfig w = ClientVaultController.getClientConfig();
+		HospitalConfig c = com.hospital.client.camera.ClientCameraController.getClientConfig();
 		HospitalConfig d = ClientGameState.getDoctorConfig();
 		HospitalConfig e = ClientGameState.getEscapeConfig();
 		Minecraft mc = Minecraft.getInstance();
@@ -168,14 +169,14 @@ public class GuideScreen extends Screen {
 			}
 			case 2 -> {
 				list.add(Component.translatable("hospital.guide.tab.chairs"));
-				list.add(Component.translatable("hospital.guide.chairs.body1", fmt(w.chairStageSeconds), fmt(w.chairRescueSeconds)));
-				list.add(Component.translatable("hospital.guide.chairs.body2", fmt(w.chairSkillCheckFailPenaltySeconds)));
-				list.add(Component.translatable("hospital.guide.chairs.body3", fmt(w.healDurationSeconds), fmt(w.postRescueInvulnerabilitySeconds)));
+				list.add(Component.translatable("hospital.guide.chairs.body1", fmt(c.chairStageSeconds), fmt(c.chairRescueSeconds)));
+				list.add(Component.translatable("hospital.guide.chairs.body2", fmt(c.chairSkillCheckFailPenaltySeconds)));
+				list.add(Component.translatable("hospital.guide.chairs.body3", fmt(c.healDurationSeconds), fmt(c.postRescueInvulnerabilitySeconds)));
 			}
 			case 3 -> {
 				list.add(Component.translatable("hospital.guide.tab.doctor"));
-				list.add(Component.translatable("hospital.guide.doctor.body1", fmt(w.lungeDistanceBlocks), fmt(w.doctorHitLockSeconds)));
-				list.add(Component.translatable("hospital.guide.doctor.body2", fmt(d.dischargeChargeSeconds), fmt(d.dischargeRangeBlocks), fmt(d.dischargeCooldownSeconds)));
+				list.add(Component.translatable("hospital.guide.doctor.body1", fmt(c.lungeDistanceBlocks), fmt(c.doctorHitLockSeconds)));
+				list.add(Component.translatable("hospital.guide.doctor.body2", fmt(d.dischargeChargeSeconds), fmt(d.dischargeRangeBlocks), fmt(d.dischargeBlockInteractSeconds), fmt(d.dischargeCooldownSeconds)));
 				list.add(Component.translatable("hospital.guide.doctor.body3", screamKey, fmt(d.wailingScreamChargeSeconds), fmt(d.wailingScreamCooldownSeconds)));
 				list.add(Component.translatable("hospital.guide.doctor.body4", fmt(d.terrorRadiusBlocks), fmt(d.redStainLengthBlocks), fmt(d.redStainWidthBlocks)));
 			}

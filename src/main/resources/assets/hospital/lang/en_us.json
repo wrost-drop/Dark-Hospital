@@ -155,6 +155,7 @@
   "hospital.heal.already_healing": "§eThis player is already being healed!",
   "hospital.heal.progress_healing": "Healing teammate...",
   "hospital.heal.progress_receiving": "Being healed...",
+  "hospital.heal.progress_self": "Self-healing (Medkit)...",
 
   "hospital.chair.rescuing": "Rescuing...",
   "hospital.chair.stage_timer": "Stage %s — %ss left",
@@ -185,6 +186,8 @@
   "hospital.ability.scream_charging": "Charging Wailing Scream...",
   "hospital.ability.discharge_slow": "Discharge recovery: %ss",
   "hospital.hud.discharge_slowed": "§bShocked! −30% speed",
+  "hospital.hud.discharge_shocked": "§bShock! Windows & pallets blocked",
+  "hospital.discharge.blocked_interact": "§bShocked! Cannot vault or drop (%ss)",
 
   "hospital.combat.cfg.lunge_ticks": "Lunge ticks",
   "hospital.combat.cfg.lunge_reach": "Lunge reach (b)",
@@ -212,6 +215,7 @@
   "hospital.dcfg.d_healthy_cd": "Healthy-hit CD (s)",
   "hospital.dcfg.d_inj_slow": "Injured slow (0-0.8)",
   "hospital.dcfg.d_inj_slow_sec": "Injured slow (s)",
+  "hospital.dcfg.d_block_sec": "Vault/pallet block (s)",
   "hospital.dcfg.s_charge": "Scream charge (s)",
   "hospital.dcfg.s_charge_slow": "Scream slow (0-0.8)",
   "hospital.dcfg.s_cd": "Scream CD (s)",
@@ -318,6 +322,8 @@
   "item.hospital.crowbar": "Crowbar",
   "item.hospital.wire_cutters": "Wire Cutters",
   "item.hospital.screwdriver": "Screwdriver",
+  "item.hospital.medkit": "Medkit",
+  "item.hospital.pebble": "Pebble",
 
   "room.hospital.f1_13": "Chief Physician's Office",
   "room.hospital.f1_14": "Pharmacy",
@@ -350,6 +356,7 @@
 
   "hospital.item.pickup_prompt": "Press [F] to pick up: %s",
   "hospital.inventory.full": "§cInventory full (%s/%s)",
+  "hospital.inventory.special_full": "§cSpecial slot (1) is already occupied!",
   "hospital.door.locked_generic": "§cLocked — requires a key",
   "hospital.door.requires_key": "§cLocked — requires: §f%s",
 
@@ -444,9 +451,12 @@
   "hospital.hud.prompt_sewer": "[%s] Hold: Clear Barrier",
   "hospital.hud.prompt_vent": "[%s] Enter Vent",
   "hospital.hud.prompt_heli": "[%s] Hold: Install / Board",
+  "hospital.hud.prompt_medkit_heal": "[%s] Hold: Self-heal (%s/%s)",
+  "hospital.hud.prompt_pebble_throw": "[%s] Throw Pebble",
+  "hospital.pebble.stunned": "§eStunned by Pebble (%ss)!",
 
   "hospital.menu.title": "Match Menu",
-  "hospital.menu.title_survivor": "Inventory (3 Slots)",
+  "hospital.menu.title_survivor": "Inventory (1 Special + 3 Objective)",
   "hospital.menu.title_doctor": "Doctor Abilities",
   "hospital.menu.open_guide": "Open Gameplay Guide",
   "hospital.menu.guide_hint": "Mechanics, escapes, items & controls",
@@ -454,7 +464,7 @@
   "hospital.menu.doc.scalpel_title": "Scalpel Lunge [LMB]",
   "hospital.menu.doc.scalpel_desc": "Lunge %sb forward to injure Survivors. Hit recovery: %ss.",
   "hospital.menu.doc.discharge_title": "Discharge [RMB Hold]",
-  "hospital.menu.doc.discharge_desc": "Charge %ss -> fires %sb shockwave. Healthy: injures. Injured: slows. CD: %ss.",
+  "hospital.menu.doc.discharge_desc": "Charge %ss -> fires %sb shockwave. Blocks windows & pallets for %ss (no damage/slow). CD: %ss.",
   "hospital.menu.doc.scream_title": "Wailing Scream [%s Hold]",
   "hospital.menu.doc.scream_desc": "Charge %ss -> reveals Survivors on same vertical zone for %ss and jams helicopter takeoff. CD: %ss.",
   "hospital.menu.doc.terror_title": "Terror Radius & Red Stain",
@@ -474,6 +484,8 @@
   "hospital.item.meta.type_prefix": "Type",
   "hospital.item.meta.consumed": "Consumed on use",
   "hospital.item.meta.reusable": "Reusable",
+  "hospital.item.meta.charges": "Charges: %s/%s",
+  "hospital.item.meta.single_use": "Single-use throwable",
 
   "hospital.item.type.key_basement": "Key",
   "hospital.item.type.key_roof": "Key",
@@ -488,6 +500,8 @@
   "hospital.item.type.crowbar": "Sewer Tool",
   "hospital.item.type.wire_cutters": "Sewer Tool",
   "hospital.item.type.screwdriver": "Sewer Tool",
+  "hospital.item.type.medkit": "Special Item (Slot 1)",
+  "hospital.item.type.pebble": "Special Item (Slot 1)",
 
   "hospital.item.desc.key_basement": "Unlocks basement (B1) security doors to reach the Electrical Panel and Sewer.",
   "hospital.item.desc.key_roof": "Unlocks Roof access doors leading to the Helicopter pad and Circuit Board.",
@@ -502,6 +516,8 @@
   "hospital.item.desc.crowbar": "Step 1 of Sewer escape: pry off the wooden boards.",
   "hospital.item.desc.wire_cutters": "Step 2 of Sewer escape: cut the metal bar.",
   "hospital.item.desc.screwdriver": "Step 3 of Sewer escape: unscrew the final hatch.",
+  "hospital.item.desc.medkit": "Hold RMB while injured to self-heal at 75% speed (16 charges, 1 charge = 1/16 of the heal bar). Preserves charges when dropped.",
+  "hospital.item.desc.pebble": "Press RMB to throw. Hitting the Doctor stuns him for 1.0s (no blindness), canceling active attacks, abilities, vaults, and breaks.",
 
   "hospital.guide.title": "Hospital Gameplay Guide",
   "hospital.guide.back": "← Back",
@@ -526,7 +542,7 @@
   "hospital.guide.chairs.body3": "Injured Survivors heal via co-op RMB (%ss). Rescued Survivors gain %ss invulnerability.",
 
   "hospital.guide.doctor.body1": "Scalpel [LMB]: lunge %sb forward to injure Survivors (hit recovery %ss). Injured Survivors leave blood & groans.",
-  "hospital.guide.doctor.body2": "Discharge [RMB Hold]: charge %ss to fire a %sb beam that injures healthy targets or slows injured ones (CD %ss).",
+  "hospital.guide.doctor.body2": "Discharge [RMB Hold]: charge %ss to fire a %sb shockwave that blocks windows & pallets for %ss (no damage or slow, CD %ss).",
   "hospital.guide.doctor.body3": "Wailing Scream [%s Hold]: charge %ss to reveal Survivors on the same vertical zone and block helicopter takeoff (CD %ss).",
   "hospital.guide.doctor.body4": "Terror Radius: %sm heartbeat. Red Stain: bright %sb x %sb triangle in front of Doctor, blocked only by solid walls.",
 
@@ -537,5 +553,5 @@
 
   "hospital.guide.controls.body1": "Pick up item: [%s]   |   Drop item: [%s]   |   Match Menu & Guide: [%s]",
   "hospital.guide.controls.body2": "Vault / Drop / Break: [%s]   |   Interact / Discharge / Rescue: [%s]   |   Wailing Scream: [%s]",
-  "hospital.guide.controls.body3": "Switch Survivor item slot: Keys 1, 2, 3. In Lobby, movement/F5/E inventory are 100% vanilla and windows/pallets work for practice."
+  "hospital.guide.controls.body3": "Switch Survivor slots: Key 1 (Special: Medkit/Pebble, RMB to use/throw) and Keys 2, 3, 4 (Objective items). In Lobby, movement/F5/E inventory are vanilla and windows/pallets work for practice."
 }

@@ -10,6 +10,8 @@ import com.hospital.core.SurvivorHealthState;
 import com.hospital.objective.ObjectiveItemInstance;
 import com.hospital.objective.SurvivorInventoryManager;
 import com.hospital.sound.ModSounds;
+import com.hospital.spawn.RoomCatalog;
+import com.hospital.spawn.RoomDefinition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -37,8 +39,48 @@ public final class LockedDoorManager {
 	private static final Map<BlockPos, DoorRecord> DOORS = new HashMap<>();
 	private static final Map<String, List<BlockPos>> DOORS_BY_GROUP = new HashMap<>();
 	private static final Set<String> LOCKED_GROUPS = new HashSet<>();
+	private static final Set<BlockPos> INITIALIZED_THIS_MATCH = new HashSet<>();
+	private static final Map<BlockPos, String> CATALOG_DOOR_GROUPS = buildCatalogDoorGroups();
+	private static boolean matchActive = false;
 
 	private LockedDoorManager() {
+	}
+
+	private static Map<BlockPos, String> buildCatalogDoorGroups() {
+		Map<BlockPos, String> map = new HashMap<>();
+		RoomCatalog catalog = RoomCatalog.createDefaultHospitalCatalog();
+		for (RoomDefinition room : catalog.getRooms()) {
+			for (RoomDefinition.Pos3 p : room.doorPositions()) {
+				map.put(new BlockPos(p.x(), p.y(), p.z()), room.roomId());
+			}
+		}
+		for (RoomCatalog.ZoneGate gate : catalog.getZoneGates()) {
+			for (RoomDefinition.Pos3 p : gate.doorPositions()) {
+				map.put(new BlockPos(p.x(), p.y(), p.z()), gate.groupId());
+			}
+		}
+		return Map.copyOf(map);
+	}
+
+	/**
+	 * Auto-recovers missing/blank door GroupIds from RoomCatalog coordinates
+	 * (e.g., b1_04_storage_a at (-169, 1, 10) after map edits) without mutating map NBT.
+	 */
+	public static String resolveEffectiveGroupId(BlockPos pos, String rawGroupId) {
+		if (rawGroupId != null && !rawGroupId.isBlank()) {
+			return rawGroupId.trim();
+		}
+		if (pos == null) {
+			return "";
+		}
+		return CATALOG_DOOR_GROUPS.getOrDefault(pos.immutable(), "");
+	}
+
+	/**
+	 * Pure-Java lazy-load door initialization decision for headless tests & chunk-load handling.
+	 */
+	public static boolean needsLazyMatchInit(boolean isMatchActive, BlockPos pos, Set<BlockPos> initializedThisMatch) {
+		return isMatchActive && pos != null && initializedThisMatch != null && !initializedThisMatch.contains(pos);
 	}
 
 	private static final class DoorRecord {
@@ -58,18 +100,24 @@ public final class LockedDoorManager {
 			return;
 		}
 		BlockPos imm = pos.immutable();
+		String effectiveGroup = resolveEffectiveGroupId(imm, groupId);
 		DoorRecord existing = DOORS.get(imm);
-		String norm = groupId == null ? "" : groupId;
 		if (existing == null || existing.level != level) {
 			if (existing != null) {
 				removeFromGroup(existing.groupId, imm);
 			}
-			DOORS.put(imm, new DoorRecord(imm, level, norm));
-			addToGroup(norm, imm);
-		} else if (!existing.groupId.equals(norm)) {
+			DOORS.put(imm, new DoorRecord(imm, level, effectiveGroup));
+			addToGroup(effectiveGroup, imm);
+		} else if (!existing.groupId.equals(effectiveGroup)) {
 			removeFromGroup(existing.groupId, imm);
-			existing.groupId = norm;
-			addToGroup(norm, imm);
+			existing.groupId = effectiveGroup;
+			addToGroup(effectiveGroup, imm);
+		}
+		// Lazy chunk-load init: deterministically close & lock/unlock uninitialized doors when chunks load during ACTIVE
+		if (needsLazyMatchInit(matchActive, imm, INITIALIZED_THIS_MATCH) && level.isLoaded(imm)) {
+			boolean shouldLock = !effectiveGroup.isEmpty() && LOCKED_GROUPS.contains(effectiveGroup);
+			setDoorState(level, imm, shouldLock, false);
+			INITIALIZED_THIS_MATCH.add(imm);
 		}
 	}
 
@@ -107,6 +155,8 @@ public final class LockedDoorManager {
 	}
 
 	public static void applyLockedGroups(Set<String> lockedGroups) {
+		matchActive = true;
+		INITIALIZED_THIS_MATCH.clear();
 		LOCKED_GROUPS.clear();
 		if (lockedGroups != null) {
 			LOCKED_GROUPS.addAll(lockedGroups);
@@ -117,6 +167,7 @@ public final class LockedDoorManager {
 			}
 			boolean shouldLock = !rec.groupId.isEmpty() && LOCKED_GROUPS.contains(rec.groupId);
 			setDoorState(rec.level, rec.lowerPos, shouldLock, false);
+			INITIALIZED_THIS_MATCH.add(rec.lowerPos);
 		}
 	}
 
@@ -262,6 +313,8 @@ public final class LockedDoorManager {
 	}
 
 	public static void resetAll(MinecraftServer server) {
+		matchActive = false;
+		INITIALIZED_THIS_MATCH.clear();
 		LOCKED_GROUPS.clear();
 		for (DoorRecord r : DOORS.values()) {
 			if (r.level.isLoaded(r.lowerPos)) {
@@ -271,6 +324,8 @@ public final class LockedDoorManager {
 	}
 
 	public static void clearServerState() {
+		matchActive = false;
+		INITIALIZED_THIS_MATCH.clear();
 		DOORS.clear();
 		DOORS_BY_GROUP.clear();
 		LOCKED_GROUPS.clear();

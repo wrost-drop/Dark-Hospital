@@ -68,12 +68,13 @@ public abstract class MinecraftKeybindMixin {
 		}
 
 		if (role == PlayerRole.SURVIVOR) {
+			int totalSlots = 1 + Math.max(1, com.hospital.client.state.ClientGameState.getEscapeConfig().survivorMaxObjectiveItems);
 			for (int i = 0; i < this.options.keyHotbarSlots.length; i++) {
 				boolean pressed = false;
 				while (this.options.keyHotbarSlots[i].consumeClick()) {
 					pressed = true;
 				}
-				if (pressed && i < 3) {
+				if (pressed && i < totalSlots) {
 					ClientObjectiveController.handleInterceptedSlotKey(i);
 				}
 			}

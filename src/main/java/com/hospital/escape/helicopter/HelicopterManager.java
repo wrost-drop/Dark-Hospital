@@ -87,8 +87,13 @@ public final class HelicopterManager {
 		return p == Phase.FLYING || p == Phase.DEPARTED;
 	}
 
-	public static boolean isDoctorEjectable() {
-		return SM.getPhase() == Phase.BOARDING && !SM.getPassengers().isEmpty();
+	public static void cancelInstallForPlayer(MinecraftServer server, UUID playerId) {
+		if (playerId != null && INSTALL_HOLDS.remove(playerId) != null && server != null) {
+			ServerPlayer p = server.getPlayerList().getPlayer(playerId);
+			if (p != null) {
+				ServerPlayNetworking.send(p, new HospitalPayloads.SyncObjectiveProgressPayload(false, "", 0, 1));
+			}
+		}
 	}
 
 	public static void registerHelicopter(ServerLevel level, BlockPos pos) {
@@ -257,6 +262,13 @@ public final class HelicopterManager {
 		if (HospitalMod.getMatchManager().getRoleManager().getRole(id) != PlayerRole.DOCTOR) {
 			return;
 		}
+		if (com.hospital.pallet.PalletManager.isDoctorLocked(id)
+				|| CombatManager.isDoctorActionLocked(id)
+				|| com.hospital.doctor.DoctorAbilityManager.isDoctorActionBlocked(id)
+				|| com.hospital.window.VaultManager.isVaulting(id)
+				|| HospitalMod.getMatchManager().getRoleManager().getData(id).isInVent()) {
+			return;
+		}
 		if (!isNearHeli(doctor)) {
 			return;
 		}
@@ -314,7 +326,10 @@ public final class HelicopterManager {
 			while (it.hasNext()) {
 				InstallHold h = it.next().getValue();
 				ServerPlayer p = server.getPlayerList().getPlayer(h.playerId);
-				if (p == null || !p.isAlive() || p.isSpectator()
+				PlayerMatchData hd = p == null ? null : HospitalMod.getMatchManager().getRoleManager().getData(h.playerId);
+				boolean stateInvalid = hd == null || hd.isInVent()
+						|| (hd.getHealthState() != SurvivorHealthState.HEALTHY && hd.getHealthState() != SurvivorHealthState.INJURED);
+				if (p == null || !p.isAlive() || p.isSpectator() || stateInvalid
 						|| Math.hypot(p.getX() - h.startX, p.getZ() - h.startZ) > 0.75
 						|| !SurvivorInventoryManager.hasItem(h.playerId, h.itemType)) {
 					it.remove();
@@ -356,7 +371,11 @@ public final class HelicopterManager {
 		UUID ejDocId = SM.getEjectingDoctorId();
 		if (ejDocId != null) {
 			ServerPlayer ejDoc = server.getPlayerList().getPlayer(ejDocId);
-			if (ejDoc == null || !ejDoc.isAlive() || !isNearHeli(ejDoc) || SM.getPhase() != Phase.BOARDING) {
+			boolean docBlocked = com.hospital.pallet.PalletManager.isDoctorLocked(ejDocId)
+					|| CombatManager.isDoctorActionLocked(ejDocId)
+					|| com.hospital.doctor.DoctorAbilityManager.isDoctorActionBlocked(ejDocId)
+					|| com.hospital.window.VaultManager.isVaulting(ejDocId);
+			if (ejDoc == null || !ejDoc.isAlive() || docBlocked || !isNearHeli(ejDoc) || SM.getPhase() != Phase.BOARDING) {
 				SM.cancelEject();
 				if (ejDoc != null) {
 					ServerPlayNetworking.send(ejDoc, new HospitalPayloads.SyncObjectiveProgressPayload(false, "", 0, 1));
