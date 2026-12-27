@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "hospital:block/hospital_wall_plaster",
+        "weight": 70
+      },
+      {
+        "model": "hospital:block/hospital_wall_plaster_sh",
+        "weight": 30
+      }
+    ]
+  }
+}

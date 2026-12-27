@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hospital:block/operating_table",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "hospital:block/operating_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hospital:block/operating_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hospital:block/operating_table",
+      "y": 270
+    }
+  }
+}

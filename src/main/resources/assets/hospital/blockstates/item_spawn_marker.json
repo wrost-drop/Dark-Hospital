@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "marker_type=open_corridor,match_hidden=false": {
+      "model": "hospital:block/marker_open"
+    },
+    "marker_type=open_corridor,match_hidden=true": {
+      "model": "hospital:block/marker_hidden"
+    },
+    "marker_type=room_spawn,match_hidden=false": {
+      "model": "hospital:block/marker_room"
+    },
+    "marker_type=room_spawn,match_hidden=true": {
+      "model": "hospital:block/marker_hidden"
+    },
+    "marker_type=fuel_anywhere,match_hidden=false": {
+      "model": "hospital:block/marker_fuel"
+    },
+    "marker_type=fuel_anywhere,match_hidden=true": {
+      "model": "hospital:block/marker_hidden"
+    }
+  }
+}

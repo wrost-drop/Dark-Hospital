@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "0": "hospital:block/poster_notice",
+    "particle": "hospital:block/poster_notice"
+  },
+  "elements": [
+    {
+      "name": "poster_notice",
+      "from": [
+        0,
+        0,
+        15.4
+      ],
+      "to": [
+        16,
+        16,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

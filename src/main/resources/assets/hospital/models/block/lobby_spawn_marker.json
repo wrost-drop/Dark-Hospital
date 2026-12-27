@@ -1,0 +1,20 @@
+{
+  "textures": {
+    "tex": "hospital:block/lobby_spawn_marker",
+    "particle": "hospital:block/lobby_spawn_marker"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 2],
+      "to": [14, 1.5, 14],
+      "faces": {
+        "up": { "uv": [0, 0, 16, 16], "texture": "#tex" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#tex" },
+        "north": { "uv": [0, 14, 16, 16], "texture": "#tex" },
+        "south": { "uv": [0, 14, 16, 16], "texture": "#tex" },
+        "west": { "uv": [0, 14, 16, 16], "texture": "#tex" },
+        "east": { "uv": [0, 14, 16, 16], "texture": "#tex" }
+      }
+    }
+  ]
+}

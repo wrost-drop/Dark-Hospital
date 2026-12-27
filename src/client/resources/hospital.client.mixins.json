@@ -1,0 +1,23 @@
+{
+	"required": true,
+	"package": "com.hospital.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"CameraDistanceMixin",
+		"PerspectiveLockMixin",
+		"MinecraftAttackMixin",
+		"MinecraftKeybindMixin",
+		"MinecraftGlowingMixin",
+		"EntityAuraColorMixin",
+		"LocalPlayerDoctorMixin",
+		"LivingEntityDoctorSprintMixin",
+		"DoctorFovMixin",
+		"KeyboardInputMixin",
+		"VanillaHudHideMixin",
+		"PlayerRendererGeoMixin",
+		"DoctorFirstPersonHandMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

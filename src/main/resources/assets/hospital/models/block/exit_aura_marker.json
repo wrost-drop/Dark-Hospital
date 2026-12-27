@@ -1,0 +1,21 @@
+{
+  "credit": "Hospital mod exit aura marker",
+  "textures": {
+    "particle": "hospital:block/exit_aura_marker",
+    "plate": "hospital:block/exit_aura_marker"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 2, 15],
+      "faces": {
+        "north": { "uv": [0, 14, 16, 16], "texture": "#plate" },
+        "east": { "uv": [0, 14, 16, 16], "texture": "#plate" },
+        "south": { "uv": [0, 14, 16, 16], "texture": "#plate" },
+        "west": { "uv": [0, 14, 16, 16], "texture": "#plate" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#plate" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#plate" }
+      }
+    }
+  ]
+}

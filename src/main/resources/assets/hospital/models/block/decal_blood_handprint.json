@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "0": "hospital:block/decal_blood_handprint",
+    "particle": "hospital:block/decal_blood_handprint"
+  },
+  "elements": [
+    {
+      "name": "decal_blood_handprint",
+      "from": [
+        0,
+        0,
+        15.65
+      ],
+      "to": [
+        16,
+        16,
+        15.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

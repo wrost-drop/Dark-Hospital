@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hospital:block/window_asylum_bars_vert",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "hospital:block/window_asylum_bars_vert",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hospital:block/window_asylum_bars_vert",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hospital:block/window_asylum_bars_vert",
+      "y": 270
+    }
+  }
+}

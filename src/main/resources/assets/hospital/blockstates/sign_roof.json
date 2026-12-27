@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hospital:block/sign_roof",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "hospital:block/sign_roof",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hospital:block/sign_roof",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hospital:block/sign_roof",
+      "y": 270
+    }
+  }
+}

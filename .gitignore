@@ -1,0 +1,21 @@
+# Gradle & build outputs
+.gradle/
+build/
+out/
+logs/
+
+# Excluded from public repository
+src/test/
+
+# IDE & OS metadata
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local runtime & archives
+run/
+*.log
+*.zip

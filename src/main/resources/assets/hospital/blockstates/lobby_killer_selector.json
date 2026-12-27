@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "hospital:block/lobby_panel_invisible" }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "facing=north,location=ext_f2,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 0
+    },
+    "facing=north,location=ext_f2,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 0
+    },
+    "facing=north,location=ext_b1,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 0
+    },
+    "facing=north,location=ext_b1,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 0
+    },
+    "facing=north,location=cabin_f2,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 0
+    },
+    "facing=north,location=cabin_f2,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 0
+    },
+    "facing=north,location=cabin_b1,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 0
+    },
+    "facing=north,location=cabin_b1,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 0
+    },
+    "facing=east,location=ext_f2,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 90
+    },
+    "facing=east,location=ext_f2,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 90
+    },
+    "facing=east,location=ext_b1,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 90
+    },
+    "facing=east,location=ext_b1,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 90
+    },
+    "facing=east,location=cabin_f2,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 90
+    },
+    "facing=east,location=cabin_f2,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 90
+    },
+    "facing=east,location=cabin_b1,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 90
+    },
+    "facing=east,location=cabin_b1,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 90
+    },
+    "facing=south,location=ext_f2,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 180
+    },
+    "facing=south,location=ext_f2,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 180
+    },
+    "facing=south,location=ext_b1,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 180
+    },
+    "facing=south,location=ext_b1,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 180
+    },
+    "facing=south,location=cabin_f2,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 180
+    },
+    "facing=south,location=cabin_f2,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 180
+    },
+    "facing=south,location=cabin_b1,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 180
+    },
+    "facing=south,location=cabin_b1,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 180
+    },
+    "facing=west,location=ext_f2,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 270
+    },
+    "facing=west,location=ext_f2,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 270
+    },
+    "facing=west,location=ext_b1,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 270
+    },
+    "facing=west,location=ext_b1,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 270
+    },
+    "facing=west,location=cabin_f2,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 270
+    },
+    "facing=west,location=cabin_f2,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 270
+    },
+    "facing=west,location=cabin_b1,side=west": {
+      "model": "hospital:block/elevator_button",
+      "y": 270
+    },
+    "facing=west,location=cabin_b1,side=east": {
+      "model": "hospital:block/elevator_button",
+      "y": 270
+    }
+  }
+}

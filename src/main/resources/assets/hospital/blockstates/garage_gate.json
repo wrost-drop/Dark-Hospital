@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,passage=false": {
+      "model": "hospital:block/garage_gate",
+      "y": 0
+    },
+    "facing=north,passage=true": {
+      "model": "hospital:block/garage_gate_empty",
+      "y": 0
+    },
+    "facing=east,passage=false": {
+      "model": "hospital:block/garage_gate",
+      "y": 90
+    },
+    "facing=east,passage=true": {
+      "model": "hospital:block/garage_gate_empty",
+      "y": 90
+    },
+    "facing=south,passage=false": {
+      "model": "hospital:block/garage_gate",
+      "y": 180
+    },
+    "facing=south,passage=true": {
+      "model": "hospital:block/garage_gate_empty",
+      "y": 180
+    },
+    "facing=west,passage=false": {
+      "model": "hospital:block/garage_gate",
+      "y": 270
+    },
+    "facing=west,passage=true": {
+      "model": "hospital:block/garage_gate_empty",
+      "y": 270
+    }
+  }
+}

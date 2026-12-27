@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=north,side=west,unlocked=false": {
+      "model": "hospital:block/elevator_reader_west_off",
+      "y": 0
+    },
+    "facing=north,side=west,unlocked=true": {
+      "model": "hospital:block/elevator_reader_west_on",
+      "y": 0
+    },
+    "facing=north,side=east,unlocked=false": {
+      "model": "hospital:block/elevator_reader_east_off",
+      "y": 0
+    },
+    "facing=north,side=east,unlocked=true": {
+      "model": "hospital:block/elevator_reader_east_on",
+      "y": 0
+    },
+    "facing=east,side=west,unlocked=false": {
+      "model": "hospital:block/elevator_reader_west_off",
+      "y": 90
+    },
+    "facing=east,side=west,unlocked=true": {
+      "model": "hospital:block/elevator_reader_west_on",
+      "y": 90
+    },
+    "facing=east,side=east,unlocked=false": {
+      "model": "hospital:block/elevator_reader_east_off",
+      "y": 90
+    },
+    "facing=east,side=east,unlocked=true": {
+      "model": "hospital:block/elevator_reader_east_on",
+      "y": 90
+    },
+    "facing=south,side=west,unlocked=false": {
+      "model": "hospital:block/elevator_reader_west_off",
+      "y": 180
+    },
+    "facing=south,side=west,unlocked=true": {
+      "model": "hospital:block/elevator_reader_west_on",
+      "y": 180
+    },
+    "facing=south,side=east,unlocked=false": {
+      "model": "hospital:block/elevator_reader_east_off",
+      "y": 180
+    },
+    "facing=south,side=east,unlocked=true": {
+      "model": "hospital:block/elevator_reader_east_on",
+      "y": 180
+    },
+    "facing=west,side=west,unlocked=false": {
+      "model": "hospital:block/elevator_reader_west_off",
+      "y": 270
+    },
+    "facing=west,side=west,unlocked=true": {
+      "model": "hospital:block/elevator_reader_west_on",
+      "y": 270
+    },
+    "facing=west,side=east,unlocked=false": {
+      "model": "hospital:block/elevator_reader_east_off",
+      "y": 270
+    },
+    "facing=west,side=east,unlocked=true": {
+      "model": "hospital:block/elevator_reader_east_on",
+      "y": 270
+    }
+  }
+}

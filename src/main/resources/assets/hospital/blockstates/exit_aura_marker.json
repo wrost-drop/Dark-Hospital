@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "exit_type=elevator_west,match_hidden=false": { "model": "hospital:block/exit_aura_marker" },
+    "exit_type=elevator_west,match_hidden=true": { "model": "hospital:block/exit_aura_marker" },
+    "exit_type=elevator_east,match_hidden=false": { "model": "hospital:block/exit_aura_marker" },
+    "exit_type=elevator_east,match_hidden=true": { "model": "hospital:block/exit_aura_marker" },
+    "exit_type=helicopter,match_hidden=false": { "model": "hospital:block/exit_aura_marker" },
+    "exit_type=helicopter,match_hidden=true": { "model": "hospital:block/exit_aura_marker" },
+    "exit_type=sewer,match_hidden=false": { "model": "hospital:block/exit_aura_marker" },
+    "exit_type=sewer,match_hidden=true": { "model": "hospital:block/exit_aura_marker" }
+  }
+}

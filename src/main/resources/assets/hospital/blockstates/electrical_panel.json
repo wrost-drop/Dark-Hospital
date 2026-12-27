@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "activated=false,facing=north,panel_type=fuse": {
+      "model": "hospital:block/electrical_panel_fuse_off",
+      "y": 0
+    },
+    "activated=false,facing=north,panel_type=circuit_board": {
+      "model": "hospital:block/electrical_panel_pcb_off",
+      "y": 0
+    },
+    "activated=false,facing=east,panel_type=fuse": {
+      "model": "hospital:block/electrical_panel_fuse_off",
+      "y": 90
+    },
+    "activated=false,facing=east,panel_type=circuit_board": {
+      "model": "hospital:block/electrical_panel_pcb_off",
+      "y": 90
+    },
+    "activated=false,facing=south,panel_type=fuse": {
+      "model": "hospital:block/electrical_panel_fuse_off",
+      "y": 180
+    },
+    "activated=false,facing=south,panel_type=circuit_board": {
+      "model": "hospital:block/electrical_panel_pcb_off",
+      "y": 180
+    },
+    "activated=false,facing=west,panel_type=fuse": {
+      "model": "hospital:block/electrical_panel_fuse_off",
+      "y": 270
+    },
+    "activated=false,facing=west,panel_type=circuit_board": {
+      "model": "hospital:block/electrical_panel_pcb_off",
+      "y": 270
+    },
+    "activated=true,facing=north,panel_type=fuse": {
+      "model": "hospital:block/electrical_panel_fuse_on",
+      "y": 0
+    },
+    "activated=true,facing=north,panel_type=circuit_board": {
+      "model": "hospital:block/electrical_panel_pcb_on",
+      "y": 0
+    },
+    "activated=true,facing=east,panel_type=fuse": {
+      "model": "hospital:block/electrical_panel_fuse_on",
+      "y": 90
+    },
+    "activated=true,facing=east,panel_type=circuit_board": {
+      "model": "hospital:block/electrical_panel_pcb_on",
+      "y": 90
+    },
+    "activated=true,facing=south,panel_type=fuse": {
+      "model": "hospital:block/electrical_panel_fuse_on",
+      "y": 180
+    },
+    "activated=true,facing=south,panel_type=circuit_board": {
+      "model": "hospital:block/electrical_panel_pcb_on",
+      "y": 180
+    },
+    "activated=true,facing=west,panel_type=fuse": {
+      "model": "hospital:block/electrical_panel_fuse_on",
+      "y": 270
+    },
+    "activated=true,facing=west,panel_type=circuit_board": {
+      "model": "hospital:block/electrical_panel_pcb_on",
+      "y": 270
+    }
+  }
+}

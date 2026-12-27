@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hospital:block/locker_unit",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "hospital:block/locker_unit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hospital:block/locker_unit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hospital:block/locker_unit",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "heartbeat": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event"
+      }
+    ]
+  },
+  "discharge_charge": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_charge",
+        "type": "event"
+      }
+    ]
+  },
+  "discharge_release": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.impact",
+        "type": "event"
+      }
+    ]
+  },
+  "scream_charge": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_charge",
+        "type": "event"
+      }
+    ]
+  },
+  "scream_release": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_boom",
+        "type": "event"
+      }
+    ]
+  },
+  "survivor_scream": {
+    "sounds": [
+      {
+        "name": "minecraft:block.sculk_shrieker.shriek",
+        "type": "event"
+      }
+    ]
+  },
+  "item_pickup": {
+    "sounds": [{ "name": "minecraft:entity.item.pickup", "type": "event" }]
+  },
+  "item_drop": {
+    "sounds": [{ "name": "minecraft:block.stone.place", "type": "event" }]
+  },
+  "door_locked_rattle": {
+    "sounds": [{ "name": "minecraft:block.iron_door.close", "type": "event" }]
+  },
+  "door_unlock": {
+    "sounds": [{ "name": "minecraft:block.iron_door.open", "type": "event" }]
+  },
+  "power_restored": {
+    "sounds": [{ "name": "minecraft:block.beacon.activate", "type": "event" }]
+  },
+  "elevator_unlock": {
+    "sounds": [{ "name": "minecraft:block.note_block.chime", "type": "event" }]
+  },
+  "elevator_move_loop": {
+    "sounds": [{ "name": "minecraft:block.piston.extend", "type": "event" }]
+  },
+  "elevator_door": {
+    "sounds": [{ "name": "minecraft:block.iron_door.open", "type": "event" }]
+  },
+  "heli_install": {
+    "sounds": [{ "name": "minecraft:block.anvil.place", "type": "event" }]
+  },
+  "heli_engine_start": {
+    "sounds": [{ "name": "minecraft:entity.phantom.flap", "type": "event" }]
+  },
+  "heli_takeoff": {
+    "sounds": [{ "name": "minecraft:entity.ender_dragon.flap", "type": "event" }]
+  },
+  "heli_eject_shake": {
+    "sounds": [{ "name": "minecraft:entity.iron_golem.hurt", "type": "event" }]
+  },
+  "heli_scream_block": {
+    "sounds": [{ "name": "minecraft:block.respawn_anchor.deplete", "type": "event" }]
+  },
+  "sewer_pry_boards": {
+    "sounds": [{ "name": "minecraft:block.wood.break", "type": "event" }]
+  },
+  "sewer_cut_bar": {
+    "sounds": [{ "name": "minecraft:block.chain.break", "type": "event" }]
+  },
+  "sewer_unscrew_hatch": {
+    "sounds": [{ "name": "minecraft:block.iron_trapdoor.open", "type": "event" }]
+  },
+  "vent_open": {
+    "sounds": [{ "name": "minecraft:block.iron_trapdoor.open", "type": "event" }]
+  },
+  "vent_crawl": {
+    "sounds": [{ "name": "minecraft:block.copper_grate.step", "type": "event" }]
+  },
+  "lobby_button_click": {
+    "sounds": [{ "name": "minecraft:block.stone_button.click_on", "type": "event" }]
+  },
+  "lobby_countdown_tick": {
+    "sounds": [{ "name": "minecraft:block.note_block.hat", "type": "event" }]
+  },
+  "match_start_go": {
+    "sounds": [{ "name": "minecraft:entity.elder_guardian.curse", "type": "event" }]
+  },
+  "match_end_fanfare": {
+    "sounds": [{ "name": "minecraft:block.bell.resonate", "type": "event" }]
+  }
+}

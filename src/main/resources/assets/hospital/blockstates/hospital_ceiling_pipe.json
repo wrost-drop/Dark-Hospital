@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hospital:block/hospital_ceiling_pipe"
+    },
+    "facing=east": {
+      "model": "hospital:block/hospital_ceiling_pipe",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hospital:block/hospital_ceiling_pipe",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hospital:block/hospital_ceiling_pipe",
+      "y": 270
+    }
+  }
+}

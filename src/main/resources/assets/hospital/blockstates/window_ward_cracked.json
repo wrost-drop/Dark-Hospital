@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hospital:block/window_ward_cracked",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "hospital:block/window_ward_cracked",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hospital:block/window_ward_cracked",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hospital:block/window_ward_cracked",
+      "y": 270
+    }
+  }
+}

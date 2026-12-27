@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "hospital:block/basement_concrete",
+        "weight": 60
+      },
+      {
+        "model": "hospital:block/basement_concrete_mold",
+        "weight": 40
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "hospital:block/hospital_wall_paint_teal",
+        "weight": 65
+      },
+      {
+        "model": "hospital:block/hospital_wall_paint_teal_heavy",
+        "weight": 35
+      }
+    ]
+  }
+}

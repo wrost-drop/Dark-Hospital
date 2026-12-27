@@ -1,0 +1,238 @@
+{
+  "credit": "Hospital Mod v0.5 Assets",
+  "texture_size": [
+    32,
+    32
+  ],
+  "textures": {
+    "0": "hospital:item/keycard_elevator_west",
+    "particle": "hospital:item/keycard_elevator_west"
+  },
+  "elements": [
+    {
+      "name": "card_body",
+      "from": [
+        2.6,
+        0.0,
+        4.4
+      ],
+      "to": [
+        13.4,
+        0.55,
+        11.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.0,
+            8.0,
+            13.0,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            11.0,
+            8.0,
+            13.0,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            11.0,
+            8.0,
+            13.0,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            11.0,
+            8.0,
+            13.0,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            0.5,
+            10.5,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            8.0,
+            10.5,
+            15.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "chip_relief",
+      "from": [
+        6.8,
+        0.5,
+        7.6
+      ],
+      "to": [
+        8.6,
+        0.65,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.5,
+            8.0,
+            15.5,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            8.0,
+            15.5,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            13.5,
+            8.0,
+            15.5,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            8.0,
+            15.5,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            13.5,
+            8.0,
+            15.5,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            13.5,
+            8.0,
+            15.5,
+            10.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {
+    "fixed": {
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        -8
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "gui": {
+      "rotation": [
+        52,
+        35,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        1.18,
+        1.18,
+        1.18
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -70,
+        20
+      ],
+      "translation": [
+        1,
+        3,
+        0
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        65,
+        25,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        1.5
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hospital:block/decal_blood_drag",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "hospital:block/decal_blood_drag",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hospital:block/decal_blood_drag",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hospital:block/decal_blood_drag",
+      "y": 270
+    }
+  }
+}

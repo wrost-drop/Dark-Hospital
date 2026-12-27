@@ -1,0 +1,172 @@
+{
+  "variants": {
+    "center=false,cleared=false,facing=north,stage=boards": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=false,facing=north,stage=metal_bar": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=false,facing=north,stage=hatch": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=false,facing=east,stage=boards": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=false,facing=east,stage=metal_bar": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=false,facing=east,stage=hatch": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=false,facing=south,stage=boards": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=false,facing=south,stage=metal_bar": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=false,facing=south,stage=hatch": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=false,facing=west,stage=boards": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=false,facing=west,stage=metal_bar": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=false,facing=west,stage=hatch": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=north,stage=boards": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=north,stage=metal_bar": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=north,stage=hatch": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=east,stage=boards": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=east,stage=metal_bar": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=east,stage=hatch": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=south,stage=boards": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=south,stage=metal_bar": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=south,stage=hatch": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=west,stage=boards": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=west,stage=metal_bar": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=false,cleared=true,facing=west,stage=hatch": {
+      "model": "hospital:block/sewer_barrier_empty"
+    },
+    "center=true,cleared=false,facing=north,stage=boards": {
+      "model": "hospital:block/sewer_boards",
+      "y": 0
+    },
+    "center=true,cleared=false,facing=north,stage=metal_bar": {
+      "model": "hospital:block/sewer_metal_bar",
+      "y": 0
+    },
+    "center=true,cleared=false,facing=north,stage=hatch": {
+      "model": "hospital:block/sewer_hatch",
+      "y": 0
+    },
+    "center=true,cleared=false,facing=east,stage=boards": {
+      "model": "hospital:block/sewer_boards",
+      "y": 90
+    },
+    "center=true,cleared=false,facing=east,stage=metal_bar": {
+      "model": "hospital:block/sewer_metal_bar",
+      "y": 90
+    },
+    "center=true,cleared=false,facing=east,stage=hatch": {
+      "model": "hospital:block/sewer_hatch",
+      "y": 90
+    },
+    "center=true,cleared=false,facing=south,stage=boards": {
+      "model": "hospital:block/sewer_boards",
+      "y": 180
+    },
+    "center=true,cleared=false,facing=south,stage=metal_bar": {
+      "model": "hospital:block/sewer_metal_bar",
+      "y": 180
+    },
+    "center=true,cleared=false,facing=south,stage=hatch": {
+      "model": "hospital:block/sewer_hatch",
+      "y": 180
+    },
+    "center=true,cleared=false,facing=west,stage=boards": {
+      "model": "hospital:block/sewer_boards",
+      "y": 270
+    },
+    "center=true,cleared=false,facing=west,stage=metal_bar": {
+      "model": "hospital:block/sewer_metal_bar",
+      "y": 270
+    },
+    "center=true,cleared=false,facing=west,stage=hatch": {
+      "model": "hospital:block/sewer_hatch",
+      "y": 270
+    },
+    "center=true,cleared=true,facing=north,stage=boards": {
+      "model": "hospital:block/sewer_boards_cleared",
+      "y": 0
+    },
+    "center=true,cleared=true,facing=north,stage=metal_bar": {
+      "model": "hospital:block/sewer_metal_bar_cleared",
+      "y": 0
+    },
+    "center=true,cleared=true,facing=north,stage=hatch": {
+      "model": "hospital:block/sewer_hatch_cleared",
+      "y": 0
+    },
+    "center=true,cleared=true,facing=east,stage=boards": {
+      "model": "hospital:block/sewer_boards_cleared",
+      "y": 90
+    },
+    "center=true,cleared=true,facing=east,stage=metal_bar": {
+      "model": "hospital:block/sewer_metal_bar_cleared",
+      "y": 90
+    },
+    "center=true,cleared=true,facing=east,stage=hatch": {
+      "model": "hospital:block/sewer_hatch_cleared",
+      "y": 90
+    },
+    "center=true,cleared=true,facing=south,stage=boards": {
+      "model": "hospital:block/sewer_boards_cleared",
+      "y": 180
+    },
+    "center=true,cleared=true,facing=south,stage=metal_bar": {
+      "model": "hospital:block/sewer_metal_bar_cleared",
+      "y": 180
+    },
+    "center=true,cleared=true,facing=south,stage=hatch": {
+      "model": "hospital:block/sewer_hatch_cleared",
+      "y": 180
+    },
+    "center=true,cleared=true,facing=west,stage=boards": {
+      "model": "hospital:block/sewer_boards_cleared",
+      "y": 270
+    },
+    "center=true,cleared=true,facing=west,stage=metal_bar": {
+      "model": "hospital:block/sewer_metal_bar_cleared",
+      "y": 270
+    },
+    "center=true,cleared=true,facing=west,stage=hatch": {
+      "model": "hospital:block/sewer_hatch_cleared",
+      "y": 270
+    }
+  }
+}

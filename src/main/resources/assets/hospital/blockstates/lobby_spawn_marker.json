@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,match_hidden=false": { "model": "hospital:block/lobby_spawn_marker" },
+    "facing=east,match_hidden=false": { "model": "hospital:block/lobby_spawn_marker", "y": 90 },
+    "facing=south,match_hidden=false": { "model": "hospital:block/lobby_spawn_marker", "y": 180 },
+    "facing=west,match_hidden=false": { "model": "hospital:block/lobby_spawn_marker", "y": 270 },
+    "facing=north,match_hidden=true": { "model": "hospital:block/lobby_panel_invisible" },
+    "facing=east,match_hidden=true": { "model": "hospital:block/lobby_panel_invisible" },
+    "facing=south,match_hidden=true": { "model": "hospital:block/lobby_panel_invisible" },
+    "facing=west,match_hidden=true": { "model": "hospital:block/lobby_panel_invisible" }
+  }
+}

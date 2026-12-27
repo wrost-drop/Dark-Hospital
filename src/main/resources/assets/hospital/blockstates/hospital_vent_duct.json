@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hospital:block/hospital_vent_duct"
+    },
+    "facing=east": {
+      "model": "hospital:block/hospital_vent_duct",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hospital:block/hospital_vent_duct",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hospital:block/hospital_vent_duct",
+      "y": 270
+    }
+  }
+}

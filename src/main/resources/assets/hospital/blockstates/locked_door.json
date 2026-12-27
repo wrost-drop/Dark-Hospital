@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "facing=north,half=lower,locked=false,open=false": {
+      "model": "hospital:block/locked_door_lower_unlocked",
+      "y": 0
+    },
+    "facing=north,half=lower,locked=false,open=true": {
+      "model": "hospital:block/locked_door_lower_unlocked",
+      "y": 90
+    },
+    "facing=north,half=lower,locked=true,open=false": {
+      "model": "hospital:block/locked_door_lower_locked",
+      "y": 0
+    },
+    "facing=north,half=lower,locked=true,open=true": {
+      "model": "hospital:block/locked_door_lower_locked",
+      "y": 90
+    },
+    "facing=north,half=upper,locked=false,open=false": {
+      "model": "hospital:block/locked_door_tall_upper_unlocked",
+      "y": 0
+    },
+    "facing=north,half=upper,locked=false,open=true": {
+      "model": "hospital:block/locked_door_tall_upper_unlocked",
+      "y": 90
+    },
+    "facing=north,half=upper,locked=true,open=false": {
+      "model": "hospital:block/locked_door_tall_upper_locked",
+      "y": 0
+    },
+    "facing=north,half=upper,locked=true,open=true": {
+      "model": "hospital:block/locked_door_tall_upper_locked",
+      "y": 90
+    },
+    "facing=east,half=lower,locked=false,open=false": {
+      "model": "hospital:block/locked_door_lower_unlocked",
+      "y": 90
+    },
+    "facing=east,half=lower,locked=false,open=true": {
+      "model": "hospital:block/locked_door_lower_unlocked",
+      "y": 180
+    },
+    "facing=east,half=lower,locked=true,open=false": {
+      "model": "hospital:block/locked_door_lower_locked",
+      "y": 90
+    },
+    "facing=east,half=lower,locked=true,open=true": {
+      "model": "hospital:block/locked_door_lower_locked",
+      "y": 180
+    },
+    "facing=east,half=upper,locked=false,open=false": {
+      "model": "hospital:block/locked_door_tall_upper_unlocked",
+      "y": 90
+    },
+    "facing=east,half=upper,locked=false,open=true": {
+      "model": "hospital:block/locked_door_tall_upper_unlocked",
+      "y": 180
+    },
+    "facing=east,half=upper,locked=true,open=false": {
+      "model": "hospital:block/locked_door_tall_upper_locked",
+      "y": 90
+    },
+    "facing=east,half=upper,locked=true,open=true": {
+      "model": "hospital:block/locked_door_tall_upper_locked",
+      "y": 180
+    },
+    "facing=south,half=lower,locked=false,open=false": {
+      "model": "hospital:block/locked_door_lower_unlocked",
+      "y": 180
+    },
+    "facing=south,half=lower,locked=false,open=true": {
+      "model": "hospital:block/locked_door_lower_unlocked",
+      "y": 270
+    },
+    "facing=south,half=lower,locked=true,open=false": {
+      "model": "hospital:block/locked_door_lower_locked",
+      "y": 180
+    },
+    "facing=south,half=lower,locked=true,open=true": {
+      "model": "hospital:block/locked_door_lower_locked",
+      "y": 270
+    },
+    "facing=south,half=upper,locked=false,open=false": {
+      "model": "hospital:block/locked_door_tall_upper_unlocked",
+      "y": 180
+    },
+    "facing=south,half=upper,locked=false,open=true": {
+      "model": "hospital:block/locked_door_tall_upper_unlocked",
+      "y": 270
+    },
+    "facing=south,half=upper,locked=true,open=false": {
+      "model": "hospital:block/locked_door_tall_upper_locked",
+      "y": 180
+    },
+    "facing=south,half=upper,locked=true,open=true": {
+      "model": "hospital:block/locked_door_tall_upper_locked",
+      "y": 270
+    },
+    "facing=west,half=lower,locked=false,open=false": {
+      "model": "hospital:block/locked_door_lower_unlocked",
+      "y": 270
+    },
+    "facing=west,half=lower,locked=false,open=true": {
+      "model": "hospital:block/locked_door_lower_unlocked",
+      "y": 0
+    },
+    "facing=west,half=lower,locked=true,open=false": {
+      "model": "hospital:block/locked_door_lower_locked",
+      "y": 270
+    },
+    "facing=west,half=lower,locked=true,open=true": {
+      "model": "hospital:block/locked_door_lower_locked",
+      "y": 0
+    },
+    "facing=west,half=upper,locked=false,open=false": {
+      "model": "hospital:block/locked_door_tall_upper_unlocked",
+      "y": 270
+    },
+    "facing=west,half=upper,locked=false,open=true": {
+      "model": "hospital:block/locked_door_tall_upper_unlocked",
+      "y": 0
+    },
+    "facing=west,half=upper,locked=true,open=false": {
+      "model": "hospital:block/locked_door_tall_upper_locked",
+      "y": 270
+    },
+    "facing=west,half=upper,locked=true,open=true": {
+      "model": "hospital:block/locked_door_tall_upper_locked",
+      "y": 0
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "facing=north,is_f2=false,open=false,side=west": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 0
+    },
+    "facing=north,is_f2=false,open=false,side=east": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 0
+    },
+    "facing=north,is_f2=false,open=true,side=west": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 0
+    },
+    "facing=north,is_f2=false,open=true,side=east": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 0
+    },
+    "facing=north,is_f2=true,open=false,side=west": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 0
+    },
+    "facing=north,is_f2=true,open=false,side=east": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 0
+    },
+    "facing=north,is_f2=true,open=true,side=west": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 0
+    },
+    "facing=north,is_f2=true,open=true,side=east": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 0
+    },
+    "facing=east,is_f2=false,open=false,side=west": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 90
+    },
+    "facing=east,is_f2=false,open=false,side=east": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 90
+    },
+    "facing=east,is_f2=false,open=true,side=west": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 90
+    },
+    "facing=east,is_f2=false,open=true,side=east": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 90
+    },
+    "facing=east,is_f2=true,open=false,side=west": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 90
+    },
+    "facing=east,is_f2=true,open=false,side=east": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 90
+    },
+    "facing=east,is_f2=true,open=true,side=west": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 90
+    },
+    "facing=east,is_f2=true,open=true,side=east": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 90
+    },
+    "facing=south,is_f2=false,open=false,side=west": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 180
+    },
+    "facing=south,is_f2=false,open=false,side=east": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 180
+    },
+    "facing=south,is_f2=false,open=true,side=west": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 180
+    },
+    "facing=south,is_f2=false,open=true,side=east": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 180
+    },
+    "facing=south,is_f2=true,open=false,side=west": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 180
+    },
+    "facing=south,is_f2=true,open=false,side=east": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 180
+    },
+    "facing=south,is_f2=true,open=true,side=west": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 180
+    },
+    "facing=south,is_f2=true,open=true,side=east": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 180
+    },
+    "facing=west,is_f2=false,open=false,side=west": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 270
+    },
+    "facing=west,is_f2=false,open=false,side=east": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 270
+    },
+    "facing=west,is_f2=false,open=true,side=west": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 270
+    },
+    "facing=west,is_f2=false,open=true,side=east": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 270
+    },
+    "facing=west,is_f2=true,open=false,side=west": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 270
+    },
+    "facing=west,is_f2=true,open=false,side=east": {
+      "model": "hospital:block/elevator_door_closed",
+      "y": 270
+    },
+    "facing=west,is_f2=true,open=true,side=west": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 270
+    },
+    "facing=west,is_f2=true,open=true,side=east": {
+      "model": "hospital:block/elevator_door_open",
+      "y": 270
+    }
+  }
+}

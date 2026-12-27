@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "facing=north,occupancy=free,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 0
+    },
+    "facing=north,occupancy=occupied_alive,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 0
+    },
+    "facing=north,occupancy=occupied_corpse,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 0
+    },
+    "facing=north,occupancy=dissolving,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 0
+    },
+    "facing=north,occupancy=free,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 0
+    },
+    "facing=north,occupancy=occupied_alive,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 0
+    },
+    "facing=north,occupancy=occupied_corpse,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 0
+    },
+    "facing=north,occupancy=dissolving,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 0
+    },
+    "facing=east,occupancy=free,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 90
+    },
+    "facing=east,occupancy=occupied_alive,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 90
+    },
+    "facing=east,occupancy=occupied_corpse,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 90
+    },
+    "facing=east,occupancy=dissolving,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 90
+    },
+    "facing=east,occupancy=free,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 90
+    },
+    "facing=east,occupancy=occupied_alive,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 90
+    },
+    "facing=east,occupancy=occupied_corpse,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 90
+    },
+    "facing=east,occupancy=dissolving,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 90
+    },
+    "facing=south,occupancy=free,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 180
+    },
+    "facing=south,occupancy=occupied_alive,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 180
+    },
+    "facing=south,occupancy=occupied_corpse,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 180
+    },
+    "facing=south,occupancy=dissolving,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 180
+    },
+    "facing=south,occupancy=free,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 180
+    },
+    "facing=south,occupancy=occupied_alive,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 180
+    },
+    "facing=south,occupancy=occupied_corpse,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 180
+    },
+    "facing=south,occupancy=dissolving,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 180
+    },
+    "facing=west,occupancy=free,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 270
+    },
+    "facing=west,occupancy=occupied_alive,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 270
+    },
+    "facing=west,occupancy=occupied_corpse,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 270
+    },
+    "facing=west,occupancy=dissolving,part=base": {
+      "model": "hospital:block/electric_chair",
+      "y": 270
+    },
+    "facing=west,occupancy=free,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 270
+    },
+    "facing=west,occupancy=occupied_alive,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 270
+    },
+    "facing=west,occupancy=occupied_corpse,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 270
+    },
+    "facing=west,occupancy=dissolving,part=top": {
+      "model": "hospital:block/electric_chair",
+      "y": 270
+    }
+  }
+}

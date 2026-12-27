@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "hospital:block/hospital_wall_plaster_mold",
+        "weight": 60
+      },
+      {
+        "model": "hospital:block/hospital_wall_plaster_mold_sh",
+        "weight": 40
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "hospital",
+	"version": "${version}",
+	"name": "Hospital",
+	"description": "Асимметричный хоррор-мод 1v4 (Доктор против 4 выживших) для карты Hospital_Blockout.",
+	"authors": [
+		"Hospital Team"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.hospital.HospitalMod"
+		],
+		"client": [
+			"com.hospital.client.HospitalModClient"
+		]
+	},
+	"mixins": [
+		"hospital.mixins.json",
+		{
+			"config": "hospital.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*",
+		"geckolib": ">=4.9.6"
+	}
+}

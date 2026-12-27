@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "hospital:block/hospital_floor_tile",
+        "weight": 70
+      },
+      {
+        "model": "hospital:block/hospital_floor_tile_sh",
+        "weight": 30
+      }
+    ]
+  }
+}

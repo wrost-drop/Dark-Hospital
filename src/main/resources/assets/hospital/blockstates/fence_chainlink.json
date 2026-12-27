@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hospital:block/fence_chainlink",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "hospital:block/fence_chainlink",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hospital:block/fence_chainlink",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hospital:block/fence_chainlink",
+      "y": 270
+    }
+  }
+}
