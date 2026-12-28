@@ -158,9 +158,6 @@ public final class HospitalPayloads {
 				buf.writeDouble(s.dischargeCancelSlowSeconds());
 				buf.writeDouble(s.dischargePostFireSlowSeconds());
 				buf.writeDouble(s.dischargeCooldownSeconds());
-				buf.writeDouble(s.dischargeHealthyHitCooldownSeconds());
-				buf.writeDouble(s.dischargeInjuredSlowFraction());
-				buf.writeDouble(s.dischargeInjuredSlowSeconds());
 				buf.writeDouble(s.wailingScreamChargeSeconds());
 				buf.writeDouble(s.wailingScreamChargeSlowFraction());
 				buf.writeDouble(s.wailingScreamCooldownSeconds());
@@ -188,7 +185,7 @@ public final class HospitalPayloads {
 			},
 			buf -> new DoctorSettings(
 					buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
-					buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
+					buf.readDouble(), buf.readDouble(),
 					buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
 					buf.readDouble(), buf.readBoolean(), buf.readDouble(), buf.readBoolean(), buf.readBoolean(),
 					buf.readDouble(), buf.readBoolean(), buf.readBoolean(), buf.readDouble(), buf.readDouble(),
@@ -201,11 +198,9 @@ public final class HospitalPayloads {
 	public static final StreamCodec<RegistryFriendlyByteBuf, EscapeSettings> ESCAPE_SETTINGS_CODEC = StreamCodec.of(
 			(buf, s) -> {
 				buf.writeVarInt(s.survivorMaxObjectiveItems());
-				buf.writeVarInt(s.requiredPrerequisiteDepth());
 				buf.writeDouble(s.rareTier1DirectDropChance());
 				buf.writeBoolean(s.consumeKeysOnUnlock());
 				buf.writeDouble(s.elevatorTravelSeconds());
-				buf.writeDouble(s.elevatorDoorOpenSeconds());
 				buf.writeVarInt(s.helicopterFuelRequired());
 				buf.writeDouble(s.helicopterInstallSeconds());
 				buf.writeDouble(s.helicopterTakeoffDelaySeconds());
@@ -220,13 +215,21 @@ public final class HospitalPayloads {
 				buf.writeBoolean(s.autoEndMatchWhenAllResolved());
 				buf.writeDouble(s.matchEndingDurationSeconds());
 				buf.writeLong(s.escapeSeedOverride());
+				buf.writeVarInt(s.medkitMaxCharges());
+				buf.writeDouble(s.medkitSelfHealSpeedMultiplier());
+				buf.writeVarInt(s.medkitSpawnCount());
+				buf.writeVarInt(s.pebbleSpawnCount());
+				buf.writeDouble(s.pebbleStunSeconds());
+				buf.writeDouble(s.pebbleThrowSpeed());
 			},
 			buf -> new EscapeSettings(
-					buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readBoolean(),
-					buf.readDouble(), buf.readDouble(), buf.readVarInt(), buf.readDouble(),
-					buf.readDouble(), buf.readDouble(), buf.readBoolean(), buf.readDouble(),
-					buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
-					buf.readDouble(), buf.readBoolean(), buf.readDouble(), buf.readLong()
+					buf.readVarInt(), buf.readDouble(), buf.readBoolean(), buf.readDouble(),
+					buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
+					buf.readBoolean(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
+					buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readBoolean(),
+					buf.readDouble(), buf.readLong(),
+					buf.readVarInt(), buf.readDouble(), buf.readVarInt(), buf.readVarInt(),
+					buf.readDouble(), buf.readDouble()
 			)
 	);
 
@@ -288,6 +291,7 @@ public final class HospitalPayloads {
 		PayloadTypeRegistry.playS2C().register(OpenConfigHubPayload.TYPE, OpenConfigHubPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(MatchEndPayload.TYPE, MatchEndPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(PebbleProjectileSyncPayload.TYPE, PebbleProjectileSyncPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(SoloEscapeStatePayload.TYPE, SoloEscapeStatePayload.CODEC);
 
 		// C2S
 		PayloadTypeRegistry.playC2S().register(VaultRequestPayload.TYPE, VaultRequestPayload.CODEC);
@@ -2028,6 +2032,40 @@ public final class HospitalPayloads {
 						buf.readDouble(), buf.readDouble(), buf.readDouble(),
 						buf.readDouble(), buf.readDouble(), buf.readDouble(),
 						buf.readBoolean()
+				)
+		);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	public record SoloEscapeStatePayload(
+			String routeType,
+			String phase,
+			boolean hasPos,
+			BlockPos pos,
+			String facing,
+			float ambientRadius
+	) implements CustomPacketPayload {
+		public static final Type<SoloEscapeStatePayload> TYPE = new Type<>(HospitalMod.id("solo_escape_state"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SoloEscapeStatePayload> CODEC = StreamCodec.of(
+				(buf, p) -> {
+					buf.writeUtf(p.routeType() == null ? "NONE" : p.routeType());
+					buf.writeUtf(p.phase() == null ? "DORMANT" : p.phase());
+					buf.writeBoolean(p.hasPos());
+					buf.writeBlockPos(p.pos() == null ? BlockPos.ZERO : p.pos());
+					buf.writeUtf(p.facing() == null ? "north" : p.facing());
+					buf.writeFloat(p.ambientRadius());
+				},
+				buf -> new SoloEscapeStatePayload(
+						buf.readUtf(),
+						buf.readUtf(),
+						buf.readBoolean(),
+						buf.readBlockPos(),
+						buf.readUtf(),
+						buf.readFloat()
 				)
 		);
 

@@ -37,7 +37,6 @@ public class HospitalConfig {
 	public int palletDropAnimTicks = 5;
 	public boolean palletLoudNoiseOnDrop = true;
 	public boolean palletLoudNoiseOnFastVault = true;
-	public int defaultPalletWidthBlocks = 3;
 
 	// Window Vault Mechanics (Phase 2A)
 	public double survivorFastVaultSeconds = 0.65;
@@ -95,10 +94,6 @@ public class HospitalConfig {
 	public double dischargeCancelSlowSeconds = 0.5;
 	public double dischargePostFireSlowSeconds = 0.8;
 	public double dischargeCooldownSeconds = 6.0;
-	// Legacy fields retained for JSON/test compatibility; Discharge no longer splits healthy/injured or slows Survivors.
-	public double dischargeHealthyHitCooldownSeconds = 12.0;
-	public double dischargeInjuredSlowFraction = 0.30;
-	public double dischargeInjuredSlowSeconds = 2.0;
 	public double dischargeBlockInteractSeconds = 1.5;
 
 	public double wailingScreamChargeSeconds = 3.0;
@@ -118,11 +113,9 @@ public class HospitalConfig {
 
 	// Progression & Escapes (Phase 5)
 	public int survivorMaxObjectiveItems = 3;
-	public int requiredPrerequisiteDepth = 2;
 	public double rareTier1DirectDropChance = 0.15;
 	public boolean consumeKeysOnUnlock = true;
 	public double elevatorTravelSeconds = 10.0;
-	public double elevatorDoorOpenSeconds = 2.0;
 	public int helicopterFuelRequired = 5;
 	public double helicopterInstallSeconds = 1.0;
 	public double helicopterTakeoffDelaySeconds = 2.5;
@@ -132,6 +125,10 @@ public class HospitalConfig {
 	public double helicopterScreamBlockSeconds = 10.0;
 	public double sewerActionSeconds = 2.0;
 	public double ventTravelSeconds = 3.0;
+	public boolean soloEscapeEnabled = true;
+	public double soloEscapeSurvivorSeconds = 0.8;
+	public double soloEscapeDoctorCloseSeconds = 1.5;
+	public double soloEscapeAmbientRadiusBlocks = 10.0;
 	public double groundItemPickupReachBlocks = 2.6;
 	public double groundItemGlowRadiusBlocks = 10.0;
 	public boolean autoEndMatchWhenAllResolved = true;
@@ -248,9 +245,6 @@ public class HospitalConfig {
 		this.dischargeCancelSlowSeconds = clamp(this.dischargeCancelSlowSeconds, 0.0, 3.0);
 		this.dischargePostFireSlowSeconds = clamp(this.dischargePostFireSlowSeconds, 0.0, 3.0);
 		this.dischargeCooldownSeconds = clamp(this.dischargeCooldownSeconds, 1.0, 60.0);
-		this.dischargeHealthyHitCooldownSeconds = clamp(this.dischargeHealthyHitCooldownSeconds, 1.0, 60.0);
-		this.dischargeInjuredSlowFraction = clamp(this.dischargeInjuredSlowFraction, 0.05, 0.80);
-		this.dischargeInjuredSlowSeconds = clamp(this.dischargeInjuredSlowSeconds, 0.5, 10.0);
 		this.dischargeBlockInteractSeconds = clamp(this.dischargeBlockInteractSeconds, 0.2, 6.0);
 
 		this.wailingScreamChargeSeconds = clamp(this.wailingScreamChargeSeconds, 0.5, 10.0);
@@ -265,10 +259,8 @@ public class HospitalConfig {
 
 		// Phase 5 Escape Gameplay bounds
 		this.survivorMaxObjectiveItems = Math.max(1, Math.min(6, this.survivorMaxObjectiveItems));
-		this.requiredPrerequisiteDepth = Math.max(1, Math.min(2, this.requiredPrerequisiteDepth));
 		this.rareTier1DirectDropChance = clamp(this.rareTier1DirectDropChance, 0.0, 0.5);
 		this.elevatorTravelSeconds = clamp(this.elevatorTravelSeconds, 2.0, 30.0);
-		this.elevatorDoorOpenSeconds = clamp(this.elevatorDoorOpenSeconds, 0.5, 10.0);
 		this.helicopterFuelRequired = Math.max(1, Math.min(10, this.helicopterFuelRequired));
 		this.helicopterInstallSeconds = clamp(this.helicopterInstallSeconds, 0.2, 5.0);
 		this.helicopterTakeoffDelaySeconds = clamp(this.helicopterTakeoffDelaySeconds, 0.5, 10.0);
@@ -277,6 +269,9 @@ public class HospitalConfig {
 		this.helicopterScreamBlockSeconds = clamp(this.helicopterScreamBlockSeconds, 2.0, 30.0);
 		this.sewerActionSeconds = clamp(this.sewerActionSeconds, 0.5, 8.0);
 		this.ventTravelSeconds = clamp(this.ventTravelSeconds, 0.5, 10.0);
+		this.soloEscapeSurvivorSeconds = clamp(this.soloEscapeSurvivorSeconds, 0.2, 5.0);
+		this.soloEscapeDoctorCloseSeconds = clamp(this.soloEscapeDoctorCloseSeconds, 0.5, 6.0);
+		this.soloEscapeAmbientRadiusBlocks = clamp(this.soloEscapeAmbientRadiusBlocks, 4.0, 32.0);
 		this.groundItemPickupReachBlocks = clamp(this.groundItemPickupReachBlocks, 1.5, 4.5);
 		this.groundItemGlowRadiusBlocks = clamp(this.groundItemGlowRadiusBlocks, 2.0, 32.0);
 		this.matchEndingDurationSeconds = clamp(this.matchEndingDurationSeconds, 2.0, 20.0);
@@ -419,9 +414,6 @@ public class HospitalConfig {
 				this.dischargeCancelSlowSeconds,
 				this.dischargePostFireSlowSeconds,
 				this.dischargeCooldownSeconds,
-				this.dischargeHealthyHitCooldownSeconds,
-				this.dischargeInjuredSlowFraction,
-				this.dischargeInjuredSlowSeconds,
 				this.wailingScreamChargeSeconds,
 				this.wailingScreamChargeSlowFraction,
 				this.wailingScreamCooldownSeconds,
@@ -457,9 +449,6 @@ public class HospitalConfig {
 		this.dischargeCancelSlowSeconds = s.dischargeCancelSlowSeconds();
 		this.dischargePostFireSlowSeconds = s.dischargePostFireSlowSeconds();
 		this.dischargeCooldownSeconds = s.dischargeCooldownSeconds();
-		this.dischargeHealthyHitCooldownSeconds = s.dischargeHealthyHitCooldownSeconds();
-		this.dischargeInjuredSlowFraction = s.dischargeInjuredSlowFraction();
-		this.dischargeInjuredSlowSeconds = s.dischargeInjuredSlowSeconds();
 		this.wailingScreamChargeSeconds = s.wailingScreamChargeSeconds();
 		this.wailingScreamChargeSlowFraction = s.wailingScreamChargeSlowFraction();
 		this.wailingScreamCooldownSeconds = s.wailingScreamCooldownSeconds();
@@ -497,9 +486,6 @@ public class HospitalConfig {
 				case "discharge_cancel_slow_seconds" -> this.dischargeCancelSlowSeconds = Double.parseDouble(rawValue);
 				case "discharge_post_slow_seconds" -> this.dischargePostFireSlowSeconds = Double.parseDouble(rawValue);
 				case "discharge_cooldown_seconds" -> this.dischargeCooldownSeconds = Double.parseDouble(rawValue);
-				case "discharge_healthy_cd_seconds" -> this.dischargeHealthyHitCooldownSeconds = Double.parseDouble(rawValue);
-				case "discharge_injured_slow" -> this.dischargeInjuredSlowFraction = Double.parseDouble(rawValue);
-				case "discharge_injured_slow_seconds" -> this.dischargeInjuredSlowSeconds = Double.parseDouble(rawValue);
 				case "discharge_block_interact_seconds" -> this.dischargeBlockInteractSeconds = Double.parseDouble(rawValue);
 				case "scream_charge_seconds" -> this.wailingScreamChargeSeconds = Double.parseDouble(rawValue);
 				case "scream_charge_slow" -> this.wailingScreamChargeSlowFraction = Double.parseDouble(rawValue);
@@ -736,11 +722,9 @@ public class HospitalConfig {
 	public EscapeSettings snapshotEscapeSettings() {
 		return new EscapeSettings(
 				this.survivorMaxObjectiveItems,
-				this.requiredPrerequisiteDepth,
 				this.rareTier1DirectDropChance,
 				this.consumeKeysOnUnlock,
 				this.elevatorTravelSeconds,
-				this.elevatorDoorOpenSeconds,
 				this.helicopterFuelRequired,
 				this.helicopterInstallSeconds,
 				this.helicopterTakeoffDelaySeconds,
@@ -754,17 +738,21 @@ public class HospitalConfig {
 				this.groundItemGlowRadiusBlocks,
 				this.autoEndMatchWhenAllResolved,
 				this.matchEndingDurationSeconds,
-				this.escapeSeedOverride
+				this.escapeSeedOverride,
+				this.medkitMaxCharges,
+				this.medkitSelfHealSpeedMultiplier,
+				this.medkitSpawnCount,
+				this.pebbleSpawnCount,
+				this.pebbleStunSeconds,
+				this.pebbleThrowSpeed
 		);
 	}
 
 	public void applyEscapeSettings(EscapeSettings s) {
 		this.survivorMaxObjectiveItems = s.survivorMaxObjectiveItems();
-		this.requiredPrerequisiteDepth = s.requiredPrerequisiteDepth();
 		this.rareTier1DirectDropChance = s.rareTier1DirectDropChance();
 		this.consumeKeysOnUnlock = s.consumeKeysOnUnlock();
 		this.elevatorTravelSeconds = s.elevatorTravelSeconds();
-		this.elevatorDoorOpenSeconds = s.elevatorDoorOpenSeconds();
 		this.helicopterFuelRequired = s.helicopterFuelRequired();
 		this.helicopterInstallSeconds = s.helicopterInstallSeconds();
 		this.helicopterTakeoffDelaySeconds = s.helicopterTakeoffDelaySeconds();
@@ -779,6 +767,12 @@ public class HospitalConfig {
 		this.autoEndMatchWhenAllResolved = s.autoEndMatchWhenAllResolved();
 		this.matchEndingDurationSeconds = s.matchEndingDurationSeconds();
 		this.escapeSeedOverride = s.escapeSeedOverride();
+		this.medkitMaxCharges = s.medkitMaxCharges();
+		this.medkitSelfHealSpeedMultiplier = s.medkitSelfHealSpeedMultiplier();
+		this.medkitSpawnCount = s.medkitSpawnCount();
+		this.pebbleSpawnCount = s.pebbleSpawnCount();
+		this.pebbleStunSeconds = s.pebbleStunSeconds();
+		this.pebbleThrowSpeed = s.pebbleThrowSpeed();
 		sanitize();
 	}
 
@@ -786,11 +780,9 @@ public class HospitalConfig {
 		try {
 			switch (name) {
 				case "survivor_max_items" -> this.survivorMaxObjectiveItems = Integer.parseInt(rawValue);
-				case "prerequisite_depth" -> this.requiredPrerequisiteDepth = Integer.parseInt(rawValue);
 				case "rare_tier1_chance" -> this.rareTier1DirectDropChance = Double.parseDouble(rawValue);
 				case "consume_keys_on_unlock" -> this.consumeKeysOnUnlock = Boolean.parseBoolean(rawValue);
 				case "elevator_travel_seconds" -> this.elevatorTravelSeconds = Double.parseDouble(rawValue);
-				case "elevator_door_open_seconds" -> this.elevatorDoorOpenSeconds = Double.parseDouble(rawValue);
 				case "helicopter_fuel_required" -> this.helicopterFuelRequired = Integer.parseInt(rawValue);
 				case "helicopter_install_seconds" -> this.helicopterInstallSeconds = Double.parseDouble(rawValue);
 				case "helicopter_takeoff_delay_seconds" -> this.helicopterTakeoffDelaySeconds = Double.parseDouble(rawValue);
@@ -800,6 +792,10 @@ public class HospitalConfig {
 				case "helicopter_scream_block_seconds" -> this.helicopterScreamBlockSeconds = Double.parseDouble(rawValue);
 				case "sewer_action_seconds" -> this.sewerActionSeconds = Double.parseDouble(rawValue);
 				case "vent_travel_seconds" -> this.ventTravelSeconds = Double.parseDouble(rawValue);
+				case "solo_escape_enabled" -> this.soloEscapeEnabled = Boolean.parseBoolean(rawValue);
+				case "solo_escape_survivor_seconds" -> this.soloEscapeSurvivorSeconds = Double.parseDouble(rawValue);
+				case "solo_escape_doctor_close_seconds" -> this.soloEscapeDoctorCloseSeconds = Double.parseDouble(rawValue);
+				case "solo_escape_ambient_radius" -> this.soloEscapeAmbientRadiusBlocks = Double.parseDouble(rawValue);
 				case "ground_item_pickup_reach" -> this.groundItemPickupReachBlocks = Double.parseDouble(rawValue);
 				case "ground_item_glow_radius" -> this.groundItemGlowRadiusBlocks = Double.parseDouble(rawValue);
 				case "auto_end_match" -> this.autoEndMatchWhenAllResolved = Boolean.parseBoolean(rawValue);
@@ -825,11 +821,9 @@ public class HospitalConfig {
 
 	public record EscapeSettings(
 			int survivorMaxObjectiveItems,
-			int requiredPrerequisiteDepth,
 			double rareTier1DirectDropChance,
 			boolean consumeKeysOnUnlock,
 			double elevatorTravelSeconds,
-			double elevatorDoorOpenSeconds,
 			int helicopterFuelRequired,
 			double helicopterInstallSeconds,
 			double helicopterTakeoffDelaySeconds,
@@ -843,7 +837,13 @@ public class HospitalConfig {
 			double groundItemGlowRadiusBlocks,
 			boolean autoEndMatchWhenAllResolved,
 			double matchEndingDurationSeconds,
-			long escapeSeedOverride
+			long escapeSeedOverride,
+			int medkitMaxCharges,
+			double medkitSelfHealSpeedMultiplier,
+			int medkitSpawnCount,
+			int pebbleSpawnCount,
+			double pebbleStunSeconds,
+			double pebbleThrowSpeed
 	) {
 		public static EscapeSettings defaults() {
 			return new HospitalConfig().snapshotEscapeSettings();
@@ -934,9 +934,6 @@ public class HospitalConfig {
 			double dischargeCancelSlowSeconds,
 			double dischargePostFireSlowSeconds,
 			double dischargeCooldownSeconds,
-			double dischargeHealthyHitCooldownSeconds,
-			double dischargeInjuredSlowFraction,
-			double dischargeInjuredSlowSeconds,
 			double wailingScreamChargeSeconds,
 			double wailingScreamChargeSlowFraction,
 			double wailingScreamCooldownSeconds,

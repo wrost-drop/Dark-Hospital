@@ -127,6 +127,8 @@ public class MatchEndScreen extends Screen {
 					case "HELICOPTER" -> "hospital.end.route.helicopter";
 					case "ELEVATOR", "ELEVATOR_WEST", "ELEVATOR_EAST" -> "hospital.end.route.elevator";
 					case "SEWER" -> "hospital.end.route.sewer";
+					case "HATCH" -> "hospital.end.route.hatch";
+					case "BROKEN_WINDOW" -> "hospital.end.route.broken_window";
 					default -> "hospital.hud.escaped_short";
 				};
 				rightText = Component.translatable(routeKey);

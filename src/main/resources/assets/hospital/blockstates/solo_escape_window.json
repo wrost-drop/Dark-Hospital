@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "boarded=false,center=false,facing=north": { "model": "hospital:block/solo_escape_window_empty" },
+    "boarded=false,center=false,facing=east": { "model": "hospital:block/solo_escape_window_empty" },
+    "boarded=false,center=false,facing=south": { "model": "hospital:block/solo_escape_window_empty" },
+    "boarded=false,center=false,facing=west": { "model": "hospital:block/solo_escape_window_empty" },
+    "boarded=true,center=false,facing=north": { "model": "hospital:block/solo_escape_window_empty" },
+    "boarded=true,center=false,facing=east": { "model": "hospital:block/solo_escape_window_empty" },
+    "boarded=true,center=false,facing=south": { "model": "hospital:block/solo_escape_window_empty" },
+    "boarded=true,center=false,facing=west": { "model": "hospital:block/solo_escape_window_empty" },
+    "boarded=false,center=true,facing=south": { "model": "hospital:block/solo_window_open", "y": 0 },
+    "boarded=false,center=true,facing=west": { "model": "hospital:block/solo_window_open", "y": 90 },
+    "boarded=false,center=true,facing=north": { "model": "hospital:block/solo_window_open", "y": 180 },
+    "boarded=false,center=true,facing=east": { "model": "hospital:block/solo_window_open", "y": 270 },
+    "boarded=true,center=true,facing=south": { "model": "hospital:block/solo_window_boarded", "y": 0 },
+    "boarded=true,center=true,facing=west": { "model": "hospital:block/solo_window_boarded", "y": 90 },
+    "boarded=true,center=true,facing=north": { "model": "hospital:block/solo_window_boarded", "y": 180 },
+    "boarded=true,center=true,facing=east": { "model": "hospital:block/solo_window_boarded", "y": 270 }
+  }
+}

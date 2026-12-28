@@ -162,6 +162,7 @@ public final class HospitalHudRenderer {
 
 			if (role == PlayerRole.DOCTOR) {
 				renderDoctorAbilityCards(g, font, mc, w, h);
+				renderContextualPrompt(g, font, mc, w, h, role);
 				renderMenuHintPill(g, font, 10, h - 22, false);
 			} else if (role == PlayerRole.SURVIVOR) {
 				ClientGameState.PlayerHudSnapshot selfSnap = ClientGameState.getLocalEntry(mc.player.getUUID());
@@ -504,7 +505,23 @@ public final class HospitalHudRenderer {
 	}
 
 	private static void renderContextualPrompt(GuiGraphics g, Font font, Minecraft mc, int w, int h, PlayerRole role) {
-		if (role != PlayerRole.SURVIVOR || mc.level == null) {
+		if (mc.level == null) {
+			return;
+		}
+		if (role == PlayerRole.DOCTOR) {
+			if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {
+				var state = mc.level.getBlockState(bhr.getBlockPos());
+				var block = state.getBlock();
+				String rmb = mc.options.keyUse.getTranslatedKeyMessage().getString();
+				if (block instanceof com.hospital.block.SoloHatchBlock && state.getValue(com.hospital.block.SoloHatchBlock.OPEN)) {
+					drawPromptChip(g, font, w / 2, h - 80, Component.translatable("hospital.hud.prompt_solo_hatch_doctor", rmb), 0xFFFFB4A2);
+				} else if (block instanceof com.hospital.block.SoloEscapeWindowBlock && !state.getValue(com.hospital.block.SoloEscapeWindowBlock.BOARDED)) {
+					drawPromptChip(g, font, w / 2, h - 80, Component.translatable("hospital.hud.prompt_solo_window_doctor", rmb), 0xFFFFB4A2);
+				}
+			}
+			return;
+		}
+		if (role != PlayerRole.SURVIVOR) {
 			return;
 		}
 		// Ground item hover prompt takes priority (cleanly above 3-slot bar)
@@ -521,10 +538,15 @@ public final class HospitalHudRenderer {
 
 		// Fast crosshair block prompt (zero alloc)
 		if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {
-			var block = mc.level.getBlockState(bhr.getBlockPos()).getBlock();
+			var state = mc.level.getBlockState(bhr.getBlockPos());
+			var block = state.getBlock();
 			String rmb = mc.options.keyUse.getTranslatedKeyMessage().getString();
 			Component prompt = null;
-			if (block instanceof com.hospital.block.ElectricChairBlock) {
+			if (block instanceof com.hospital.block.SoloHatchBlock && state.getValue(com.hospital.block.SoloHatchBlock.OPEN)) {
+				prompt = Component.translatable("hospital.hud.prompt_solo_hatch_survivor", rmb);
+			} else if (block instanceof com.hospital.block.SoloEscapeWindowBlock && !state.getValue(com.hospital.block.SoloEscapeWindowBlock.BOARDED)) {
+				prompt = Component.translatable("hospital.hud.prompt_solo_window_survivor", rmb);
+			} else if (block instanceof com.hospital.block.ElectricChairBlock) {
 				prompt = Component.translatable("hospital.hud.prompt_chair_rescue", rmb);
 			} else if (block instanceof com.hospital.block.LockedDoorBlock) {
 				prompt = Component.translatable("hospital.hud.prompt_locked_door", rmb);

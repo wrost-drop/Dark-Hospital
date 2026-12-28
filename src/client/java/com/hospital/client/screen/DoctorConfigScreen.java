@@ -24,7 +24,7 @@ public class DoctorConfigScreen extends Screen {
 	private final List<String> labelKeys = new ArrayList<>();
 	private int page = 0;
 
-	private double dCharge, dRange, dWidth, dChargeSlow, dCancelSlow, dPostSlow, dCd, dHealthyCd, dInjSlow, dInjSlowSec, dBlockSec;
+	private double dCharge, dRange, dWidth, dChargeSlow, dCancelSlow, dPostSlow, dCd, dBlockSec;
 	private double sCharge, sChargeSlow, sCd, sAura, sNoise, terrorRadius, scratchSec, chaseAuraRadius;
 	private boolean visualHeart, scratchDocOnly, enableChaseAuras, showDefaultHud, enforceAtmosphere;
 	private double survSpeed, docOverSprint, floorB1F1, floorF1F2, floorF2Roof;
@@ -49,9 +49,6 @@ public class DoctorConfigScreen extends Screen {
 		this.dCancelSlow = s.dischargeCancelSlowSeconds();
 		this.dPostSlow = s.dischargePostFireSlowSeconds();
 		this.dCd = s.dischargeCooldownSeconds();
-		this.dHealthyCd = s.dischargeHealthyHitCooldownSeconds();
-		this.dInjSlow = s.dischargeInjuredSlowFraction();
-		this.dInjSlowSec = s.dischargeInjuredSlowSeconds();
 		this.dBlockSec = s.dischargeBlockInteractSeconds();
 
 		this.sCharge = s.wailingScreamChargeSeconds();
@@ -218,7 +215,7 @@ public class DoctorConfigScreen extends Screen {
 		commitCurrentPageToDraft();
 		HospitalConfig.DoctorSettings next = new HospitalConfig.DoctorSettings(
 				this.dCharge, this.dRange, this.dWidth, this.dChargeSlow, this.dCancelSlow, this.dPostSlow,
-				this.dCd, this.dHealthyCd, this.dInjSlow, this.dInjSlowSec,
+				this.dCd,
 				this.sCharge, this.sChargeSlow, this.sCd, this.sAura, this.sNoise,
 				this.terrorRadius, this.visualHeart,
 				this.scratchSec, this.scratchDocOnly, this.enableChaseAuras, this.chaseAuraRadius,
