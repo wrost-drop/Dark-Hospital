@@ -37,6 +37,7 @@ public final class ClientGameState {
 	private static HospitalPayloads.HelicopterStatePayload helicopterState = null;
 	private static HospitalPayloads.ElevatorStatePayload elevatorState = null;
 	private static HospitalPayloads.SewerStatePayload sewerState = null;
+	private static SoloEscapeSnapshot soloEscapeState = SoloEscapeSnapshot.DORMANT;
 
 	private static DoctorAbilitySnapshot doctorAbility = DoctorAbilitySnapshot.IDLE;
 	private static TerrorRadiusSnapshot terrorRadius = TerrorRadiusSnapshot.NONE;
@@ -100,6 +101,18 @@ public final class ClientGameState {
 	}
 
 	public record ExitMarkerSnapshot(BlockPos pos, ExitType exitType, ExitStatus status) {
+	}
+
+	public record SoloEscapeSnapshot(
+			String type,
+			String phase,
+			boolean hasPos,
+			BlockPos pos,
+			String facing,
+			float ambientRadius
+	) {
+		public static final SoloEscapeSnapshot DORMANT =
+				new SoloEscapeSnapshot("NONE", "DORMANT", false, BlockPos.ZERO, "north", 10.0f);
 	}
 
 	public record LobbyStateSnapshot(
@@ -342,6 +355,7 @@ public final class ClientGameState {
 		helicopterState = null;
 		elevatorState = null;
 		sewerState = null;
+		soloEscapeState = SoloEscapeSnapshot.DORMANT;
 		doctorAbility = DoctorAbilitySnapshot.IDLE;
 		terrorRadius = TerrorRadiusSnapshot.NONE;
 	}
@@ -434,6 +448,25 @@ public final class ClientGameState {
 
 	public static HospitalPayloads.SewerStatePayload getSewerState() {
 		return sewerState;
+	}
+
+	public static void applySoloEscapeState(HospitalPayloads.SoloEscapeStatePayload p) {
+		if (p == null) {
+			soloEscapeState = SoloEscapeSnapshot.DORMANT;
+			return;
+		}
+		soloEscapeState = new SoloEscapeSnapshot(
+				p.routeType() == null ? "NONE" : p.routeType(),
+				p.phase() == null ? "DORMANT" : p.phase(),
+				p.hasPos(),
+				p.pos() == null ? BlockPos.ZERO : p.pos().immutable(),
+				p.facing() == null ? "north" : p.facing(),
+				p.ambientRadius()
+		);
+	}
+
+	public static SoloEscapeSnapshot getSoloEscapeState() {
+		return soloEscapeState;
 	}
 
 	public static void applyVentTransit(UUID playerId, boolean inVent) {

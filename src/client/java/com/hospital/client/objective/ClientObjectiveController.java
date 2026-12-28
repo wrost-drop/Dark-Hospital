@@ -8,6 +8,8 @@ import com.hospital.block.HelicopterBlock;
 import com.hospital.block.HelicopterPartBlock;
 import com.hospital.block.LockedDoorBlock;
 import com.hospital.block.SewerBarrierBlock;
+import com.hospital.block.SoloEscapeWindowBlock;
+import com.hospital.block.SoloHatchBlock;
 import com.hospital.block.VentHatchBlock;
 import com.hospital.client.HospitalModClient;
 import com.hospital.client.chair.ClientChairController;
@@ -163,8 +165,15 @@ public final class ClientObjectiveController {
 
 		if (useJust && mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {
 			BlockPos pos = bhr.getBlockPos();
-			var block = mc.level.getBlockState(pos).getBlock();
-			if (role == PlayerRole.SURVIVOR) {
+			var blockState = mc.level.getBlockState(pos);
+			var block = blockState.getBlock();
+			boolean isOpenSoloEscape = (block instanceof SoloHatchBlock && blockState.getValue(SoloHatchBlock.OPEN))
+					|| (block instanceof SoloEscapeWindowBlock && !blockState.getValue(SoloEscapeWindowBlock.BOARDED));
+			if (isOpenSoloEscape && (role == PlayerRole.SURVIVOR || role == PlayerRole.DOCTOR)) {
+				activeHoldKind = "SOLO_ESCAPE";
+				activeHoldPos = pos;
+				ClientPlayNetworking.send(new HospitalPayloads.ObjectiveHoldPayload("SOLO_ESCAPE", pos, true));
+			} else if (role == PlayerRole.SURVIVOR) {
 				if (block instanceof HelicopterBlock || block instanceof HelicopterPartBlock) {
 					HospitalPayloads.HelicopterStatePayload hState = ClientGameState.getHelicopterState();
 					BlockPos targetHeliPos = (hState != null) ? hState.pos() : pos;
@@ -240,7 +249,8 @@ public final class ClientObjectiveController {
 
 	private static boolean isAimingAtInteractiveTarget(Minecraft mc) {
 		if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK && mc.level != null) {
-			var block = mc.level.getBlockState(bhr.getBlockPos()).getBlock();
+			var state = mc.level.getBlockState(bhr.getBlockPos());
+			var block = state.getBlock();
 			if (block instanceof ElectricChairBlock
 					|| block instanceof LockedDoorBlock
 					|| block instanceof ElectricalPanelBlock
@@ -249,7 +259,9 @@ public final class ClientObjectiveController {
 					|| block instanceof SewerBarrierBlock
 					|| block instanceof VentHatchBlock
 					|| block instanceof HelicopterBlock
-					|| block instanceof HelicopterPartBlock) {
+					|| block instanceof HelicopterPartBlock
+					|| (block instanceof SoloHatchBlock && state.getValue(SoloHatchBlock.OPEN))
+					|| (block instanceof SoloEscapeWindowBlock && !state.getValue(SoloEscapeWindowBlock.BOARDED))) {
 				return true;
 			}
 		} else if (mc.hitResult instanceof EntityHitResult ehr && ehr.getEntity() instanceof Player target) {

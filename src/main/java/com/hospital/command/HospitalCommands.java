@@ -99,9 +99,6 @@ public final class HospitalCommands {
 			"discharge_cancel_slow_seconds",
 			"discharge_post_slow_seconds",
 			"discharge_cooldown_seconds",
-			"discharge_healthy_cd_seconds",
-			"discharge_injured_slow",
-			"discharge_injured_slow_seconds",
 			"discharge_block_interact_seconds",
 			"scream_charge_seconds",
 			"scream_charge_slow",
@@ -122,11 +119,9 @@ public final class HospitalCommands {
 			"floor_f1_f2_y",
 			"floor_f2_roof_y",
 			"survivor_max_items",
-			"prerequisite_depth",
 			"rare_tier1_chance",
 			"consume_keys_on_unlock",
 			"elevator_travel_seconds",
-			"elevator_door_open_seconds",
 			"helicopter_fuel_required",
 			"helicopter_install_seconds",
 			"helicopter_takeoff_delay_seconds",
@@ -152,7 +147,11 @@ public final class HospitalCommands {
 			"medkit_spawn_count",
 			"pebble_spawn_count",
 			"pebble_stun_seconds",
-			"pebble_throw_speed"
+			"pebble_throw_speed",
+			"solo_escape_enabled",
+			"solo_escape_survivor_seconds",
+			"solo_escape_doctor_close_seconds",
+			"solo_escape_ambient_radius"
 	);
 
 	private HospitalCommands() {
@@ -190,6 +189,18 @@ public final class HospitalCommands {
 								.executes(HospitalCommands::setSeed)))
 				.then(Commands.literal("reroll").executes(HospitalCommands::reroll))
 				.then(Commands.literal("escape_status").executes(HospitalCommands::escapeStatus))
+				.then(Commands.literal("solo_escape")
+						.executes(ctx -> runSoloEscape(ctx, "random"))
+						.then(Commands.argument("mode", StringArgumentType.word())
+								.suggests((ctx, builder) -> {
+									builder.suggest("random");
+									builder.suggest("window");
+									builder.suggest("hatch");
+									builder.suggest("close");
+									builder.suggest("reset");
+									return builder.buildFuture();
+								})
+								.executes(ctx -> runSoloEscape(ctx, StringArgumentType.getString(ctx, "mode")))))
 				.then(Commands.literal("unlock_all").executes(HospitalCommands::unlockAll))
 				.then(Commands.literal("verify_map").executes(HospitalCommands::verifyMap))
 				.then(Commands.literal("escapeconfig").executes(HospitalCommands::openEscapeConfig))
@@ -524,6 +535,12 @@ public final class HospitalCommands {
 	private static int verifyMap(CommandContext<CommandSourceStack> ctx) {
 		String report = HospitalMod.getMatchManager().verifyMap(ctx.getSource().getServer());
 		ctx.getSource().sendSuccess(() -> Component.literal(report), false);
+		return 1;
+	}
+
+	private static int runSoloEscape(CommandContext<CommandSourceStack> ctx, String mode) {
+		String result = com.hospital.escape.solo.SoloEscapeManager.forceCommand(ctx.getSource().getServer(), mode);
+		ctx.getSource().sendSuccess(() -> Component.translatable("hospital.cmd.solo_escape.ok", result), true);
 		return 1;
 	}
 }

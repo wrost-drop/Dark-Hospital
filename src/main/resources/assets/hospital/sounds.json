@@ -112,5 +112,26 @@
   },
   "match_end_fanfare": {
     "sounds": [{ "name": "minecraft:block.bell.resonate", "type": "event" }]
+  },
+  "solo_escape_spawn": {
+    "sounds": [{ "name": "minecraft:block.iron_trapdoor.open", "type": "event" }]
+  },
+  "hatch_ambient": {
+    "sounds": [{ "name": "minecraft:block.beacon.ambient", "type": "event" }]
+  },
+  "broken_window_ambient": {
+    "sounds": [{ "name": "minecraft:entity.phantom.ambient", "type": "event" }]
+  },
+  "hatch_escape": {
+    "sounds": [{ "name": "minecraft:entity.enderman.teleport", "type": "event" }]
+  },
+  "hatch_close": {
+    "sounds": [{ "name": "minecraft:block.anvil.land", "type": "event" }]
+  },
+  "window_escape": {
+    "sounds": [{ "name": "minecraft:block.glass.break", "type": "event" }]
+  },
+  "window_board": {
+    "sounds": [{ "name": "minecraft:block.wood.place", "type": "event" }]
   }
 }

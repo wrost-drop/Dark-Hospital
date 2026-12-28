@@ -213,6 +213,24 @@ public final class ModBlocks {
 					.isSuffocating((s, l, p) -> false)
 					.isViewBlocking((s, l, p) -> false)));
 
+	public static final Block SOLO_HATCH = register("solo_hatch",
+			new SoloHatchBlock(BlockBehaviour.Properties.of()
+					.mapColor(MapColor.METAL)
+					.strength(-1.0f, 3600000.0f)
+					.sound(SoundType.METAL)
+					.noOcclusion()
+					.isSuffocating((s, l, p) -> false)
+					.isViewBlocking((s, l, p) -> false)));
+
+	public static final Block SOLO_ESCAPE_WINDOW = register("solo_escape_window",
+			new SoloEscapeWindowBlock(BlockBehaviour.Properties.of()
+					.mapColor(MapColor.COLOR_BROWN)
+					.strength(-1.0f, 3600000.0f)
+					.sound(SoundType.WOOD)
+					.noOcclusion()
+					.isSuffocating((s, l, p) -> false)
+					.isViewBlocking((s, l, p) -> false)));
+
 	public static final Block VENT_HATCH = register("vent_hatch",
 			new VentHatchBlock(BlockBehaviour.Properties.of()
 					.mapColor(MapColor.METAL)

@@ -109,6 +109,7 @@ public class MatchManager {
 		ElevatorManager.resetAll(server);
 		SewerManager.resetAll(server);
 		VentManager.resetAll(server);
+		com.hospital.escape.solo.SoloEscapeManager.resetAll(server);
 		this.endingCountdownTicks = 0;
 		int resetCount = this.resetRegistry.resetAll(server);
 		this.roleManager.resetAllForNewMatch();
@@ -372,6 +373,7 @@ public class MatchManager {
 		ElevatorManager.resetAll(server);
 		SewerManager.resetAll(server);
 		VentManager.resetAll(server);
+		com.hospital.escape.solo.SoloEscapeManager.resetAll(server);
 		this.endingCountdownTicks = 0;
 		this.matchElapsedTicks = 0;
 		this.roleManager.resetAllForNewMatch();
@@ -413,6 +415,7 @@ public class MatchManager {
 		ElevatorManager.resetAll(server);
 		SewerManager.resetAll(server);
 		VentManager.resetAll(server);
+		com.hospital.escape.solo.SoloEscapeManager.resetAll(server);
 		this.endingCountdownTicks = 0;
 		this.currentSpawnPlan = null;
 		int resetCount = this.resetRegistry.resetAll(server);
@@ -480,6 +483,7 @@ public class MatchManager {
 			ElevatorManager.tick(server);
 			SewerManager.tick(server);
 			VentManager.tick(server);
+			com.hospital.escape.solo.SoloEscapeManager.tick(server);
 			com.hospital.objective.SpecialItemManager.tick(server);
 		} else if (this.state == MatchState.ENDING && this.endingCountdownTicks > 0) {
 			this.endingCountdownTicks--;
@@ -522,11 +526,12 @@ public class MatchManager {
 		if (server == null || this.state != MatchState.ACTIVE) {
 			return;
 		}
-		if (!HospitalMod.getConfig().autoEndMatchWhenAllResolved) {
+		if (!HospitalMod.getConfig().autoEndMatchWhenAllResolved && !HospitalMod.getConfig().soloEscapeEnabled) {
 			return;
 		}
 		int totalSurvivors = 0;
 		int activeSurvivors = 0;
+		int onChairSurvivors = 0;
 		int escaped = 0;
 		int dead = 0;
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -543,12 +548,15 @@ public class MatchManager {
 				escaped++;
 			} else if (hs == SurvivorHealthState.DEAD) {
 				dead++;
+			} else if (hs == SurvivorHealthState.ON_CHAIR) {
+				onChairSurvivors++;
 			} else {
 				activeSurvivors++;
 			}
 		}
 		// Solo Doctor guard: never auto-end when 0 Survivors are assigned!
-		if (shouldAutoEndMatch(totalSurvivors, activeSurvivors)) {
+		if (HospitalMod.getConfig().autoEndMatchWhenAllResolved
+				&& shouldAutoEndMatch(totalSurvivors, activeSurvivors + onChairSurvivors)) {
 			this.state = MatchState.ENDING;
 			this.endingCountdownTicks = com.hospital.config.HospitalConfig.secondsToTicks(
 					HospitalMod.getConfig().matchEndingDurationSeconds);
@@ -584,6 +592,8 @@ public class MatchManager {
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 				ServerPlayNetworking.send(p, this.lastMatchEndPayload);
 			}
+		} else {
+			com.hospital.escape.solo.SoloEscapeManager.checkTrigger(server, totalSurvivors, activeSurvivors, onChairSurvivors);
 		}
 	}
 
@@ -807,6 +817,7 @@ public class MatchManager {
 		ElevatorManager.syncToPlayer(player);
 		SewerManager.syncToPlayer(player);
 		VentManager.syncAllToPlayer(player);
+		com.hospital.escape.solo.SoloEscapeManager.syncToPlayer(player);
 		if (this.state == MatchState.ENDING && this.lastMatchEndPayload != null) {
 			ServerPlayNetworking.send(player, this.lastMatchEndPayload);
 		}
@@ -861,6 +872,7 @@ public class MatchManager {
 		HelicopterManager.onPlayerDisconnect(player);
 		SewerManager.onPlayerDisconnect(player);
 		VentManager.onPlayerDisconnect(player);
+		com.hospital.escape.solo.SoloEscapeManager.onPlayerDisconnect(player);
 		PlayerSnapshotManager.restorePlayer(player);
 		if (server != null) {
 			checkAutoEndMatch(server, player.getUUID());
@@ -1061,6 +1073,7 @@ public class MatchManager {
 		ElevatorManager.clearServerState();
 		SewerManager.clearServerState();
 		VentManager.clearServerState();
+		com.hospital.escape.solo.SoloEscapeManager.clearServerState();
 		PlayerSnapshotManager.clearServerState();
 		this.currentSpawnPlan = null;
 		this.endingCountdownTicks = 0;

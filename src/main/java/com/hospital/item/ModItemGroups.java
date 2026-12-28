@@ -44,6 +44,8 @@ public final class ModItemGroups {
 						output.accept(ModBlocks.GARAGE_GATE);
 						output.accept(ModBlocks.HELICOPTER);
 						output.accept(ModBlocks.SEWER_BARRIER);
+						output.accept(ModBlocks.SOLO_HATCH);
+						output.accept(ModBlocks.SOLO_ESCAPE_WINDOW);
 						output.accept(ModBlocks.VENT_HATCH);
 						output.accept(ModBlocks.ITEM_SPAWN_MARKER);
 						output.accept(ModBlocks.LOBBY_PLAY_BUTTON);

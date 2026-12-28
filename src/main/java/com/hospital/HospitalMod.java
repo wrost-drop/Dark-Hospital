@@ -182,6 +182,8 @@ public class HospitalMod implements ModInitializer {
 						com.hospital.escape.helicopter.HelicopterManager.handleInstallHold(context.player(), payload.holding());
 					} else if ("SEWER".equals(payload.targetKind())) {
 						com.hospital.escape.sewer.SewerManager.handleHold(context.player(), payload.pos(), payload.holding());
+					} else if ("SOLO_ESCAPE".equals(payload.targetKind())) {
+						com.hospital.escape.solo.SoloEscapeManager.handleHold(context.player(), payload.pos(), payload.holding());
 					}
 				}));
 
@@ -361,7 +363,7 @@ public class HospitalMod implements ModInitializer {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
 				matchManager.onPlayerDisconnect(handler.player));
 
-		LOGGER.info("Hospital v0.6.2-beta.1 initialized.");
+		LOGGER.info("Hospital v0.6.3-beta.1 initialized.");
 	}
 
 	private static boolean isServerConsumingInteractiveBlock(net.minecraft.world.level.block.Block block) {
@@ -369,7 +371,9 @@ public class HospitalMod implements ModInitializer {
 				|| block instanceof com.hospital.block.ElectricalPanelBlock
 				|| block instanceof com.hospital.block.ElevatorReaderBlock
 				|| block instanceof com.hospital.block.ElevatorButtonBlock
-				|| block instanceof com.hospital.block.VentHatchBlock;
+				|| block instanceof com.hospital.block.VentHatchBlock
+				|| block instanceof com.hospital.block.SoloHatchBlock
+				|| block instanceof com.hospital.block.SoloEscapeWindowBlock;
 	}
 
 	private static boolean isInteractionBlockedInMatch(net.minecraft.world.entity.player.Player player) {

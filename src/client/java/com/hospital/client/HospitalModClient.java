@@ -130,6 +130,7 @@ public class HospitalModClient implements ClientModInitializer {
 				ModBlocks.FENCE_CHAINLINK_TORN,
 				ModBlocks.HOSPITAL_CEILING_GRATE,
 				ModBlocks.SEWER_BARRIER,
+				ModBlocks.SOLO_HATCH,
 				ModBlocks.VENT_HATCH,
 				ModBlocks.RUSTY_LADDER,
 				ModBlocks.ELEVATOR_DOOR,
@@ -164,6 +165,7 @@ public class HospitalModClient implements ClientModInitializer {
 				ModBlocks.DECAL_WALL_MOLD,
 				ModBlocks.WINDOW_WARD_CRACKED,
 				ModBlocks.WINDOW_WARD_SHATTERED,
+				ModBlocks.SOLO_ESCAPE_WINDOW,
 				ModBlocks.PARTITION_FROSTED_GLASS,
 				ModBlocks.LOCKED_DOOR,
 				ModBlocks.HOSPITAL_CABINET,
@@ -225,6 +227,7 @@ public class HospitalModClient implements ClientModInitializer {
 						ClientAuraManager.resetOnDisconnect();
 						ClientGameState.resetOnDisconnect();
 						com.hospital.client.objective.ClientObjectiveController.resetOnDisconnect();
+			com.hospital.client.objective.ClientSoloEscapeController.resetOnDisconnect();
 						ClientPlayerAnimRegistry.clearAll();
 						LoudNoiseRenderer.clear();
 						BloodTrailRenderer.clear();
@@ -392,6 +395,9 @@ public class HospitalModClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(HospitalPayloads.SewerStatePayload.TYPE, (payload, context) ->
 				context.client().execute(() -> ClientGameState.applySewerState(payload)));
 
+		ClientPlayNetworking.registerGlobalReceiver(HospitalPayloads.SoloEscapeStatePayload.TYPE, (payload, context) ->
+				context.client().execute(() -> ClientGameState.applySoloEscapeState(payload)));
+
 		ClientPlayNetworking.registerGlobalReceiver(HospitalPayloads.VentTransitPayload.TYPE, (payload, context) ->
 				context.client().execute(() -> ClientGameState.applyVentTransit(payload.playerId(), payload.inVent())));
 
@@ -406,6 +412,7 @@ public class HospitalModClient implements ClientModInitializer {
 							case "lobby_countdown_tick" -> com.hospital.sound.ModSounds.LOBBY_COUNTDOWN_TICK;
 							case "match_start_go" -> com.hospital.sound.ModSounds.MATCH_START_GO;
 							case "match_end_fanfare" -> com.hospital.sound.ModSounds.MATCH_END_FANFARE;
+							case "solo_escape_spawn" -> com.hospital.sound.ModSounds.SOLO_ESCAPE_SPAWN;
 							default -> SoundEvents.NOTE_BLOCK_CHIME.value();
 						};
 						mc.player.playSound(ev, payload.volume(), payload.pitch());
@@ -442,6 +449,7 @@ public class HospitalModClient implements ClientModInitializer {
 			ClientAuraManager.resetOnDisconnect();
 			ClientGameState.resetOnDisconnect();
 			com.hospital.client.objective.ClientObjectiveController.resetOnDisconnect();
+			com.hospital.client.objective.ClientSoloEscapeController.resetOnDisconnect();
 			ClientPlayerAnimRegistry.clearAll();
 			LoudNoiseRenderer.clear();
 			BloodTrailRenderer.clear();
@@ -468,6 +476,7 @@ public class HospitalModClient implements ClientModInitializer {
 			ClientTerrorController.tick(client);
 			ClientAuraManager.tick(client);
 			com.hospital.client.objective.ClientObjectiveController.tick(client);
+			com.hospital.client.objective.ClientSoloEscapeController.tick(client);
 			ClientPlayerAnimRegistry.tick(client);
 			LoudNoiseRenderer.tick();
 			BloodTrailRenderer.tick();
@@ -480,6 +489,6 @@ public class HospitalModClient implements ClientModInitializer {
 		HudRenderCallback.EVENT.register((graphics, deltaTracker) ->
 				com.hospital.client.hud.HospitalHudRenderer.render(graphics, deltaTracker, bannerText, bannerTicksRemaining));
 
-		HospitalMod.LOGGER.info("Hospital client v0.6.2-beta.1 initialized.");
+		HospitalMod.LOGGER.info("Hospital client v0.6.3-beta.1 initialized.");
 	}
 }

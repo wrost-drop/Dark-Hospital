@@ -45,6 +45,15 @@ public final class ModSounds {
 	public static final SoundEvent MATCH_START_GO = register("match_start_go");
 	public static final SoundEvent MATCH_END_FANFARE = register("match_end_fanfare");
 
+	// Solo Escape (1v1 Endgame — aliased to vanilla events in sounds.json)
+	public static final SoundEvent SOLO_ESCAPE_SPAWN = register("solo_escape_spawn");
+	public static final SoundEvent HATCH_AMBIENT = register("hatch_ambient");
+	public static final SoundEvent BROKEN_WINDOW_AMBIENT = register("broken_window_ambient");
+	public static final SoundEvent HATCH_ESCAPE = register("hatch_escape");
+	public static final SoundEvent HATCH_CLOSE = register("hatch_close");
+	public static final SoundEvent WINDOW_ESCAPE = register("window_escape");
+	public static final SoundEvent WINDOW_BOARD = register("window_board");
+
 	private ModSounds() {
 	}
 
